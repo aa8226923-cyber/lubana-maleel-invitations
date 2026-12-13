@@ -62,11 +62,50 @@ footer{text-align:center;padding:34px 20px;color:#7a6a4d}footer a{color:#8a6a2f}
 #digitalLink{margin-top:10px;font-size:13px}
 canvas#envPrev{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 44px rgba(80,60,20,.25);background:#fff}
 .env-wrap{max-width:1180px;margin:auto;padding:0 20px 20px}
+.envdesigns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:320px;overflow:auto;padding:2px}
+.envdesigns button{border:2px solid #e2d3b2;background:#fff;border-radius:12px;padding:8px 4px;cursor:pointer;font:inherit;font-size:11.5px;line-height:1.35}
+.envdesigns button.on{border-color:#9a7b3f;background:#f7ecd4;font-weight:700}
+.envdesigns .sw{display:block;height:26px;border-radius:8px;margin:0 4px 6px;border:1px solid rgba(0,0,0,.14);position:relative;overflow:hidden}
+.envdesigns .sw i{position:absolute;inset-inline-end:5px;bottom:4px;width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75)}
+canvas#envPrev{cursor:pointer;background:linear-gradient(180deg,#fdf9f1,#f6ecd8)}
+.feats{max-width:1180px;margin:auto;padding:8px 20px 14px;text-align:center}
+.feats h2{font-family:"Playfair Display",serif;color:#8a6a2f;margin:10px 0 16px}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:860px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+.feat{background:#fff;border:1px solid #eadfc8;border-radius:16px;padding:18px 10px 14px;box-shadow:0 8px 24px rgba(80,60,20,.07);animation:featUp .8s ease both;transition:transform .35s ease,box-shadow .35s ease}
+.feat:nth-child(2){animation-delay:.08s}.feat:nth-child(3){animation-delay:.16s}.feat:nth-child(4){animation-delay:.24s}
+.feat:nth-child(5){animation-delay:.32s}.feat:nth-child(6){animation-delay:.4s}.feat:nth-child(7){animation-delay:.48s}.feat:nth-child(8){animation-delay:.56s}
+.feat:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(80,60,20,.14)}
+.feat svg{width:56px;height:56px;stroke:#9a7b3f;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.feat svg .navy{stroke:#1d2a4a}.feat svg .fillgold{fill:#c9a45c;stroke:none}
+.feat svg path,.feat svg rect,.feat svg circle,.feat svg ellipse{stroke-dasharray:160;stroke-dashoffset:160;animation:featDraw 1.7s ease forwards}
+.feat:hover svg{animation:featBob .9s ease-in-out infinite}
+.feat p{margin:9px 0 0;font-weight:600;font-size:14px;color:#4a3b22;line-height:1.45}
+.feat .flapline{transform-box:fill-box;transform-origin:50% 0;animation:featDraw 1.7s ease forwards,featFlap 3s ease-in-out 1.7s infinite alternate}
+.feat .spin{transform-box:fill-box;transform-origin:center;animation:featSpin 10s linear infinite}
+.feat .pulse{transform-box:fill-box;transform-origin:center;animation:featPulse 1.9s ease-in-out infinite}
+@keyframes featUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes featDraw{to{stroke-dashoffset:0}}
+@keyframes featBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes featFlap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
+@keyframes featSpin{to{transform:rotate(360deg)}}
+@keyframes featPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.65}}
+@media(prefers-reduced-motion:reduce){.feat,.feat svg,.feat svg *,.feat:hover svg{animation:none!important;stroke-dashoffset:0!important}}
 </style></head>
 <body>
 <header><div class="logo">Lubana Maleel Invitations<small>BY LUBANA MALEEL · PAR AHMAD HILAL DESIGN</small></div>
 <select id="langSel" aria-label="Language"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="ar">العربية</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option><option value="ru">Русский</option></select></header>
 <section class="hero"><h1 data-i18n-html="heroT"></h1><p class="note" data-i18n="heroP"></p><p><a class="btn" href="#studio" data-i18n="cta"></a></p><p class="note" data-i18n="priceNote"></p><p class="note">Lubana Maleel Invitations — by Lubana Maleel · par Ahmad Hilal Design</p></section>
+<section class="feats"><h2 id="featTitle"></h2><div class="feat-grid">
+<div class="feat"><svg viewBox="0 0 64 64"><rect x="10" y="14" width="30" height="40" rx="3"/><rect class="navy" x="24" y="10" width="30" height="40" rx="3"/><path d="M39 24c2-3 8-3 8 1 0 3-4 5-8 8-4-3-8-5-8-8 0-4 6-4 8-1z"/></svg><p id="featTpl"></p></div>
+<div class="feat"><svg viewBox="0 0 64 64"><path d="M10 52 L24 14 L38 52 M16 40 H32"/><path class="navy" d="M44 52 V34 a7 7 0 1 1 7 7"/><circle class="fillgold pulse" cx="52" cy="14" r="3"/></svg><p id="featFont"></p></div>
+<div class="feat"><svg viewBox="0 0 64 64"><g class="spin"><circle cx="32" cy="18" r="7"/><circle cx="46" cy="32" r="7"/><circle cx="32" cy="46" r="7"/><circle cx="18" cy="32" r="7"/></g><circle class="navy" cx="32" cy="32" r="6"/><circle class="fillgold pulse" cx="32" cy="32" r="2.6"/></svg><p id="featOrn"></p></div>
+<div class="feat"><svg viewBox="0 0 64 64"><rect x="8" y="18" width="48" height="34" rx="3"/><path class="flapline" d="M8 20 L32 40 L56 20"/><circle class="navy pulse" cx="32" cy="40" r="5"/></svg><p id="featEnv"></p></div>
+<div class="feat"><svg viewBox="0 0 64 64"><path d="M18 24 V10 h28 v14"/><rect x="10" y="24" width="44" height="20" rx="4"/><rect class="navy" x="18" y="38" width="28" height="16" rx="2"/><path d="M24 46 h16 M24 50 h10"/><circle class="fillgold pulse" cx="47" cy="31" r="2.4"/></svg><p id="featPrint"></p></div>
+<div class="feat"><svg viewBox="0 0 64 64"><rect x="20" y="8" width="24" height="48" rx="5"/><path class="navy" d="M26 34 l5 5 l9 -11"/><path d="M28 50 h8"/><circle class="fillgold pulse" cx="32" cy="16" r="2.2"/></svg><p id="featRsvp"></p></div>
+<div class="feat"><svg viewBox="0 0 64 64"><rect x="10" y="10" width="18" height="18" rx="2"/><rect x="36" y="10" width="18" height="18" rx="2"/><rect x="10" y="36" width="18" height="18" rx="2"/><rect class="navy" x="16" y="16" width="6" height="6"/><rect class="navy" x="42" y="16" width="6" height="6"/><rect class="navy" x="16" y="42" width="6" height="6"/><path d="M38 38 h6 v6 h-6 z M48 48 h6 v6 h-6 z M48 38 h6 M38 52 h4"/></svg><p id="featQr"></p></div>
+<div class="feat"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22"/><ellipse class="navy" cx="32" cy="32" rx="10" ry="22"/><path d="M10 32 h44 M14 20 h36 M14 44 h36"/></svg><p id="featLang"></p></div>
+</div></section>
 <section class="steps">
 <div class="card"><h3 data-i18n="how1t"></h3><p class="note" data-i18n="how1p"></p></div>
 <div class="card"><h3 data-i18n="how2t"></h3><p class="note" data-i18n="how2p"></p></div>
@@ -106,10 +145,11 @@ canvas#envPrev{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 44px 
 <div class="wrap" style="padding:0">
 <div><label id="guestNameLabel"></label><input id="guestNameEnv">
 <label id="envSizeLabel"></label><select id="envSizeSel"></select>
+<label id="envDesignLabel"></label><div class="envdesigns" id="envDesigns"></div>
 <p class="note" id="envPrintNote"></p>
 <div class="dls"><button class="btn" id="dlEnvPdf" disabled></button>
 <button class="btn" id="dlEnvPng" disabled></button></div></div>
-<div><canvas id="envPrev" width="1500" height="1060"></canvas></div>
+<div><canvas id="envPrev" width="1500" height="1060"></canvas><p class="note" id="envAnimHint" style="text-align:center"></p></div>
 </div></div></section>
 <section style="max-width:860px;margin:auto;padding:20px"><h2 data-i18n="faqT"></h2>
 <details><summary data-i18n="faq1q"></summary><p class="note" data-i18n="faq1a"></p></details>
@@ -327,7 +367,7 @@ function buildControls(){
  const th=$("themes");th.innerHTML="";THEMES.forEach(c=>{const b=document.createElement("button");b.style.background=c;b.className=theme===c?"on":"";b.onclick=()=>{theme=theme===c?null:c;buildControls();refresh()};th.appendChild(b)});
  $("ornLabel").textContent=ORN_LABEL[lang]||ORN_LABEL.en;
  const ob=$("orns");ob.innerHTML="";ORNAMENTS.forEach((o,i)=>{const b=document.createElement("button");b.textContent=(o.name[lang]||o.name.en);b.className=i===orn?"on":"";b.onclick=()=>{orn=i;buildControls();refresh()};ob.appendChild(b)});
- applyDigitalLang();applyEnvLang();
+ applyDigitalLang();applyEnvLang();applyAnimLang();buildEnvDesigns();
  const fs=$("fontSel");const sc=nameScript();currentFont();
  const q=($("fontSearch").value||"").toLowerCase();
  $("fontSearch").placeholder=FONT_SEARCH_PH[lang]||FONT_SEARCH_PH.en;
@@ -1745,6 +1785,53 @@ nl:{envT:"Passende elegante envelop",envNote:"Een envelop passend bij uw sjabloo
 tr:{envT:"Uyumlu zarif zarf",envNote:"Şablonunuz, renkleriniz ve süslemenizle uyumlu, konuk adı, monogram ve balmumu mührü olan bir zarf. Ücretsiz filigranlı önizleme, ödeme sonrası indirme.",guestName:"Konuk adı (zarfın üzerinde)",guestExample:"Martin Ailesi",envSize:"Zarf boyutu",invSize:"Davetiye baskı boyutu",dlEnvPdf:"Zarf PDF indir (kesim kalıbı)",dlEnvPng:"Zarf PNG indir (kalıp)",glue:"yapıştır",printNote:"%100 ölçekte (gerçek boyut) yazdırın, düz çizgiyi kesin, kesikli çizgilerden katlayın, yan ve alt kapakları yapıştırın. Büyük boyutlar A4'ten büyük kağıt veya matbaa ister."},
 ru:{envT:"Элегантный конверт в тон",envNote:"Конверт в тон шаблону, цветам и орнаменту, с именем гостя, монограммой и сургучной печатью. Бесплатный просмотр с водяным знаком, скачивание после оплаты.",guestName:"Имя гостя (на конверте)",guestExample:"Семья Мартен",envSize:"Размер конверта",invSize:"Размер печати приглашения",dlEnvPdf:"Скачать конверт PDF (выкройка)",dlEnvPng:"Скачать конверт PNG (выкройка)",glue:"клей",printNote:"Печатайте в масштабе 100 % (реальный размер), вырежьте по сплошной линии, согните по пунктиру и склейте боковые и нижний клапаны. Большие форматы требуют бумагу больше A4 или типографию."}};
 function et(k){return (ENV_I18N[lang]&&ENV_I18N[lang][k])||ENV_I18N.fr[k]||k}
+/* 12 elegant envelope designs, independent from card theme (+ match option).
+   Each: envelope bg/ink, trim+liner accent, wax-seal colour. Names x10. */
+const ENV_DESIGNS=[
+{id:"ivory",bg:"#f7f0dd",ink:"#4a3b22",accent:"#b08d3e",seal:"#a67c2e"},
+{id:"navy",bg:"#16233f",ink:"#f3e8cf",accent:"#c9a45c",seal:"#b08d3e"},
+{id:"blush",bg:"#f6e3e0",ink:"#6b3a44",accent:"#c98a94",seal:"#b76e79"},
+{id:"burgundy",bg:"#571c2a",ink:"#f6e3d8",accent:"#d4a373",seal:"#93384a"},
+{id:"emerald",bg:"#123f33",ink:"#e9f2e4",accent:"#c9a45c",seal:"#1d6a52"},
+{id:"black",bg:"#17171c",ink:"#f3e8cf",accent:"#c9a45c",seal:"#b08d3e"},
+{id:"lavender",bg:"#e6def2",ink:"#453a63",accent:"#9a86c8",seal:"#7d68ad"},
+{id:"sage",bg:"#dde5d5",ink:"#3c4a35",accent:"#8aa07a",seal:"#6d8560"},
+{id:"terracotta",bg:"#c96f4a",ink:"#fff3e6",accent:"#f0c297",seal:"#a8542f"},
+{id:"champagne",bg:"#f1e2c4",ink:"#5a4622",accent:"#c19a4b",seal:"#b08d3e"},
+{id:"royal",bg:"#1d3f8f",ink:"#eef2ff",accent:"#d9b968",seal:"#274fa8"},
+{id:"pearl",bg:"#fbfaf7",ink:"#4a4238",accent:"#c9b18c",seal:"#b49b6d"}];
+const ENV_DESIGN_I18N={
+fr:{label:"Design de l'enveloppe",match:"Assorti à la carte",ivory:"Ivoire & or",navy:"Bleu nuit & or",blush:"Rose poudré",burgundy:"Bordeaux",emerald:"Émeraude",black:"Noir & or",lavender:"Lavande",sage:"Sauge",terracotta:"Terracotta",champagne:"Champagne",royal:"Bleu royal",pearl:"Blanc perle"},
+en:{label:"Envelope design",match:"Match invitation",ivory:"Ivory gold",navy:"Navy gold",blush:"Blush rose",burgundy:"Burgundy",emerald:"Emerald",black:"Black gold",lavender:"Lavender",sage:"Sage",terracotta:"Terracotta",champagne:"Champagne",royal:"Royal blue",pearl:"Pearl white"},
+es:{label:"Diseño del sobre",match:"A juego con la tarjeta",ivory:"Marfil y oro",navy:"Azul marino y oro",blush:"Rosa empolvado",burgundy:"Burdeos",emerald:"Esmeralda",black:"Negro y oro",lavender:"Lavanda",sage:"Salvia",terracotta:"Terracota",champagne:"Champán",royal:"Azul royal",pearl:"Blanco perla"},
+pt:{label:"Design do envelope",match:"A condizer com o cartão",ivory:"Marfim e ouro",navy:"Azul-marinho e ouro",blush:"Rosa blush",burgundy:"Bordô",emerald:"Esmeralda",black:"Preto e ouro",lavender:"Lavanda",sage:"Sálvia",terracotta:"Terracota",champagne:"Champanhe",royal:"Azul royal",pearl:"Branco pérola"},
+de:{label:"Umschlagdesign",match:"Passend zur Karte",ivory:"Elfenbein & Gold",navy:"Marine & Gold",blush:"Puderrosa",burgundy:"Bordeaux",emerald:"Smaragd",black:"Schwarz & Gold",lavender:"Lavendel",sage:"Salbei",terracotta:"Terrakotta",champagne:"Champagner",royal:"Königsblau",pearl:"Perlweiß"},
+it:{label:"Design della busta",match:"Abbinata all'invito",ivory:"Avorio e oro",navy:"Blu notte e oro",blush:"Rosa cipria",burgundy:"Bordeaux",emerald:"Smeraldo",black:"Nero e oro",lavender:"Lavanda",sage:"Salvia",terracotta:"Terracotta",champagne:"Champagne",royal:"Blu reale",pearl:"Bianco perla"},
+ar:{label:"تصميم الظرف",match:"متناسق مع البطاقة",ivory:"عاجي وذهبي",navy:"كحلي وذهبي",blush:"وردي ناعم",burgundy:"عنابي",emerald:"زمردي",black:"أسود وذهبي",lavender:"لافندر",sage:"أخضر مريمي",terracotta:"طيني",champagne:"شمبين",royal:"أزرق ملكي",pearl:"أبيض لؤلؤي"},
+nl:{label:"Envelopontwerp",match:"Passend bij kaart",ivory:"Ivoor & goud",navy:"Marine & goud",blush:"Blush roze",burgundy:"Bordeaux",emerald:"Smaragd",black:"Zwart & goud",lavender:"Lavendel",sage:"Salie",terracotta:"Terracotta",champagne:"Champagne",royal:"Koningsblauw",pearl:"Parelwit"},
+tr:{label:"Zarf tasarımı",match:"Kartla uyumlu",ivory:"Fildişi altın",navy:"Lacivert altın",blush:"Pudra pembesi",burgundy:"Bordo",emerald:"Zümrüt",black:"Siyah altın",lavender:"Lavanta",sage:"Adaçayı",terracotta:"Terrakota",champagne:"Şampanya",royal:"Kraliyet mavisi",pearl:"İnci beyazı"},
+ru:{label:"Дизайн конверта",match:"В тон приглашению",ivory:"Слоновая кость и золото",navy:"Тёмно-синий и золото",blush:"Пудрово-розовый",burgundy:"Бордовый",emerald:"Изумрудный",black:"Чёрный и золото",lavender:"Лавандовый",sage:"Шалфейный",terracotta:"Терракотовый",champagne:"Шампань",royal:"Королевский синий",pearl:"Жемчужно-белый"}};
+let envDesignIdx=-1;
+function edt(k){return (ENV_DESIGN_I18N[lang]&&ENV_DESIGN_I18N[lang][k])||ENV_DESIGN_I18N.fr[k]||k}
+function envDesign(){
+ if(envDesignIdx>=0&&ENV_DESIGNS[envDesignIdx])return ENV_DESIGNS[envDesignIdx];
+ const T=TEMPLATES[tpl];return {bg:T.bg,ink:T.ink,accent:theme||T.accent,seal:theme||T.accent}}
+function buildEnvDesigns(){
+ const box=$("envDesigns");if(!box)return;
+ const lab=$("envDesignLabel");if(lab)lab.textContent=edt("label");
+ box.innerHTML="";
+ const mk=(idx,name,bg,accent,seal)=>{
+  const b=document.createElement("button");b.type="button";
+  b.className=idx===envDesignIdx?"on":"";
+  const sw=document.createElement("span");sw.className="sw";
+  sw.style.background="linear-gradient(160deg,"+bg+" 55%,"+accent+" 160%)";
+  const dot=document.createElement("i");dot.style.background=seal;sw.appendChild(dot);
+  b.appendChild(sw);b.appendChild(document.createTextNode(name));
+  b.onclick=()=>{envDesignIdx=idx;buildEnvDesigns();drawEnvPreview()};
+  box.appendChild(b)};
+ const T=TEMPLATES[tpl];
+ mk(-1,edt("match"),T.bg,theme||T.accent,theme||T.accent);
+ ENV_DESIGNS.forEach((d,i)=>mk(i,edt(d.id),d.bg,d.accent,d.seal))}
 function envGeom(sz){const sf=Math.min(22,Math.max(14,sz.w*0.1)),tf=sz.h*0.62,bf=sz.h*0.55;
  return {sf:sf,tf:tf,bf:bf,NW:sz.w+2*sf,NH:tf+sz.h+bf}}
 function initials(){const a=($("n1").value.trim()||"L"),b=($("n2").value.trim()||"A");
@@ -1771,7 +1858,7 @@ function linerPattern(ctx,x,y,w,h,accent){
   ctx.beginPath();ctx.arc(px,py,3,0,7);ctx.fill()}
  ctx.restore()}
 function drawEnvFront(ctx,x,y,w,h,withFlap){
- const T=TEMPLATES[tpl],accent=theme||T.accent;
+ const D=envDesign(),T=Object.assign({},TEMPLATES[tpl],{bg:D.bg,ink:D.ink}),accent=D.accent;
  const n1=$("n1").value.trim()||"Léa",n2=$("n2").value.trim()||"Adam";
  const ar=isAr(n1+n2)||lang==="ar";
  const fam=currentFont().f,bodyFam=ar?"Cairo,sans-serif":"Montserrat,sans-serif";
@@ -1799,26 +1886,156 @@ function drawEnvFront(ctx,x,y,w,h,withFlap){
   ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,h*0.005);
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w/2,h*0.54);ctx.lineTo(w,0);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(w*0.3,h*0.58);ctx.moveTo(w,h);ctx.lineTo(w*0.7,h*0.58);ctx.stroke();
-  drawSeal(ctx,w/2,h*0.54,h*0.13,accent,T.bg,fam);
+  drawSeal(ctx,w/2,h*0.54,h*0.13,D.seal,D.bg,fam);
+ }else if(withFlap==="open"){
+  ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,h*0.005);
+  ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(w*0.3,h*0.58);ctx.moveTo(w,h);ctx.lineTo(w*0.7,h*0.58);ctx.stroke();
  }else{
-  drawSeal(ctx,w/2,h*0.88,h*0.085,accent,T.bg,fam);
+  drawSeal(ctx,w/2,h*0.88,h*0.085,D.seal,D.bg,fam);
  }
  ctx.restore()}
+/* ===== Animated envelope preview: reflects live template/theme/ornament/font/guest name/size ===== */
+const ANIM_I18N={
+fr:{featT:"Tout est inclus",tpl:"16 modèles luxueux",font:"43 typographies",orn:"20 ornements dorés",env:"Enveloppe animée assortie",print:"PDF prêt à imprimer",rsvp:"Page numérique + RSVP",qr:"QR code élégant",lang:"10 langues",hint:"Survolez ou touchez l'enveloppe pour mettre l'animation en pause"},
+en:{featT:"Everything included",tpl:"16 luxury templates",font:"43 fonts",orn:"20 gold ornaments",env:"Matching animated envelope",print:"Print-ready PDF",rsvp:"Digital page + RSVP",qr:"Elegant QR code",lang:"10 languages",hint:"Hover or tap the envelope to pause the animation"},
+es:{featT:"Todo incluido",tpl:"16 plantillas de lujo",font:"43 tipografías",orn:"20 adornos dorados",env:"Sobre animado a juego",print:"PDF listo para imprimir",rsvp:"Página digital + RSVP",qr:"Código QR elegante",lang:"10 idiomas",hint:"Pasa el cursor o toca el sobre para pausar la animación"},
+pt:{featT:"Tudo incluído",tpl:"16 modelos de luxo",font:"43 fontes",orn:"20 ornamentos dourados",env:"Envelope animado a condizer",print:"PDF pronto a imprimir",rsvp:"Página digital + RSVP",qr:"Código QR elegante",lang:"10 línguas",hint:"Passe o cursor ou toque no envelope para pausar a animação"},
+de:{featT:"Alles inklusive",tpl:"16 luxuriöse Vorlagen",font:"43 Schriften",orn:"20 goldene Ornamente",env:"Passender animierter Umschlag",print:"Druckfertiges PDF",rsvp:"Digitale Seite + RSVP",qr:"Eleganter QR-Code",lang:"10 Sprachen",hint:"Fahren Sie über den Umschlag oder tippen Sie darauf, um die Animation zu pausieren"},
+it:{featT:"Tutto incluso",tpl:"16 modelli di lusso",font:"43 caratteri",orn:"20 ornamenti dorati",env:"Busta animata abbinata",print:"PDF pronto da stampare",rsvp:"Pagina digitale + RSVP",qr:"Codice QR elegante",lang:"10 lingue",hint:"Passa il mouse o tocca la busta per mettere in pausa l'animazione"},
+ar:{featT:"كلشي مشمول",tpl:"16 قالب فخم",font:"43 خط",orn:"20 زخرفة فاخرة",env:"ظرف متحرك متناسق",print:"PDF جاهز للطباعة",rsvp:"صفحة رقمية + تأكيد حضور",qr:"رمز QR أنيق",lang:"10 لغات",hint:"مرّر أو المس الظرف لإيقاف الحركة مؤقتاً"},
+nl:{featT:"Alles inbegrepen",tpl:"16 luxe sjablonen",font:"43 lettertypen",orn:"20 gouden ornamenten",env:"Passende geanimeerde envelop",print:"Printklare PDF",rsvp:"Digitale pagina + RSVP",qr:"Elegante QR-code",lang:"10 talen",hint:"Beweeg over de envelop of tik erop om de animatie te pauzeren"},
+tr:{featT:"Her şey dahil",tpl:"16 lüks şablon",font:"43 yazı tipi",orn:"20 altın süsleme",env:"Uyumlu hareketli zarf",print:"Baskıya hazır PDF",rsvp:"Dijital sayfa + RSVP",qr:"Zarif QR kodu",lang:"10 dil",hint:"Animasyonu duraklatmak için zarfın üzerine gelin veya dokunun"},
+ru:{featT:"Всё включено",tpl:"16 роскошных шаблонов",font:"43 шрифта",orn:"20 золотых орнаментов",env:"Анимированный конверт в тон",print:"PDF для печати",rsvp:"Цифровая страница + RSVP",qr:"Элегантный QR-код",lang:"10 языков",hint:"Наведите курсор или коснитесь конверта, чтобы приостановить анимацию"}};
+function at(k){return (ANIM_I18N[lang]&&ANIM_I18N[lang][k])||ANIM_I18N.fr[k]||k}
+function applyAnimLang(){
+ const set=(id,txt)=>{const el=$(id);if(el&&el.textContent!==txt)el.textContent=txt};
+ set("featTitle",at("featT"));set("featTpl",at("tpl"));set("featFont",at("font"));
+ set("featOrn",at("orn"));set("featEnv",at("env"));set("featPrint",at("print"));
+ set("featRsvp",at("rsvp"));set("featQr",at("qr"));set("featLang",at("lang"));
+ set("envAnimHint",at("hint"))}
+const ENV_LOOP=9200;
+let envAnim={raf:0,t:0,last:0,paused:false,hover:false,visible:true,card:null,scene:null,bound:false};
+function envEase(x){x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function envSeg(t,a,b){return envEase((t-a)/(b-a))}
+function envAnimState(t){
+ const flapOpen=envSeg(t,1100,2300),flapClose=envSeg(t,7000,8000);
+ const flap=flapOpen*(1-flapClose);
+ const card=envSeg(t,2100,3700)*(1-envSeg(t,5600,7000));
+ let sealAlpha,sealScale=1;
+ if(t<1100){sealAlpha=1}
+ else if(t<8000){sealAlpha=Math.max(0,1-flapOpen*2.6)}
+ else{const p=Math.min(1,(t-8000)/620);sealAlpha=envEase(p);sealScale=1+0.62*Math.pow(1-envEase(p),2)}
+ const pulse=(t>8000&&t<9050)?(t-8000)/1050:0;
+ return {flap:flap,card:card,sealAlpha:sealAlpha,sealScale:sealScale,pulse:pulse,
+  floatY:Math.sin(t/1350)*6*(1-card*0.55),
+  sparkle:Math.max(card*(1-Math.abs(card-0.5)*0.6),pulse>0?1-pulse:0)}}
+function envSceneDims(){
+ const sz=ENV_SIZES[envSizeIdx],W=1500;
+ let envW=W,envH=Math.round(envW*sz.h/sz.w);
+ if(envH>1120){envH=1120;envW=Math.round(envH*sz.w/sz.h)}
+ const cardW=Math.round(envW*0.46),cardH=Math.round(cardW*1754/1240);
+ const slide=Math.round(cardH*0.80),head=slide+56;
+ return {W:W,H:head+envH+52,envW:envW,envH:envH,envX:Math.round((W-envW)/2),envY:head,
+  cardW:cardW,cardH:cardH,slide:slide}}
+function drawEnvFlap(ctx,sc,st){
+ const D=envDesign(),T={bg:D.bg},accent=D.accent;
+ const x=sc.envX,y=sc.envY,w=sc.envW,h=sc.envH,cx=x+w/2;
+ const tipY=y+h*(0.54-1.09*st.flap);
+ ctx.save();
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(cx,tipY);ctx.closePath();
+ ctx.fillStyle=T.bg;ctx.fill();
+ ctx.save();ctx.clip();
+ if(st.flap>0.04){ctx.globalAlpha=Math.min(1,st.flap*1.4);
+  linerPattern(ctx,x,Math.min(y,tipY),w,Math.abs(tipY-y)+4,accent);ctx.globalAlpha=1}
+ ctx.globalAlpha=0.05+0.10*st.flap;ctx.fillStyle=accent;
+ ctx.fillRect(x,Math.min(y,tipY),w,Math.abs(tipY-y)+4);ctx.globalAlpha=1;
+ ctx.restore();
+ ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,h*0.005);
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,tipY);ctx.lineTo(x+w,y);ctx.stroke();
+ ctx.restore();
+ return tipY}
+function drawEnvFrame(t){
+ const cv=$("envPrev");if(!cv||!envAnim.scene)return;
+ const sc=envAnim.scene,ctx=cv.getContext("2d"),st=envAnimState(t);
+ const T=TEMPLATES[tpl],accent=theme||T.accent,D=envDesign();
+ ctx.clearRect(0,0,sc.W,sc.H);
+ const bg=ctx.createLinearGradient(0,0,0,sc.H);
+ bg.addColorStop(0,"#fdf9f1");bg.addColorStop(1,"#f3e6cb");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,sc.W,sc.H);
+ const glow=ctx.createRadialGradient(sc.W/2,sc.envY+sc.envH*0.4,60,sc.W/2,sc.envY+sc.envH*0.4,sc.envW*0.72);
+ glow.addColorStop(0,"rgba(201,164,92,"+(0.16+0.14*st.sparkle)+")");glow.addColorStop(1,"rgba(201,164,92,0)");
+ ctx.fillStyle=glow;ctx.fillRect(0,0,sc.W,sc.H);
+ ctx.save();ctx.translate(0,st.floatY);
+ ctx.save();ctx.fillStyle="rgba(80,60,20,.20)";
+ ctx.beginPath();ctx.ellipse(sc.W/2,sc.envY+sc.envH+26,sc.envW*0.42,26,0,0,7);ctx.fill();ctx.restore();
+ ctx.save();ctx.shadowColor="rgba(80,60,20,.30)";ctx.shadowBlur=38;ctx.shadowOffsetY=16;
+ ctx.fillStyle=D.bg;ctx.fillRect(sc.envX,sc.envY,sc.envW,sc.envH);ctx.restore();
+ if(st.flap>0.03){ctx.save();ctx.beginPath();ctx.rect(sc.envX,sc.envY,sc.envW,sc.envH*0.5);ctx.clip();
+  linerPattern(ctx,sc.envX,sc.envY,sc.envW,sc.envH*0.5,D.accent);ctx.restore()}
+ let tipY=sc.envY+sc.envH*0.54;
+ if(st.flap>0.5)tipY=drawEnvFlap(ctx,sc,st);
+ if(envAnim.card){
+  const cx=sc.W/2,cardTop=sc.envY+sc.envH*0.10-sc.slide*st.card;
+  ctx.save();ctx.translate(cx,cardTop+sc.cardH/2);ctx.rotate(-0.018*st.card);
+  const s=1+0.025*st.card;ctx.scale(s,s);
+  ctx.shadowColor="rgba(80,60,20,.35)";ctx.shadowBlur=34;ctx.shadowOffsetY=14;
+  const r=18;ctx.beginPath();
+  ctx.moveTo(-sc.cardW/2+r,-sc.cardH/2);ctx.lineTo(sc.cardW/2-r,-sc.cardH/2);
+  ctx.quadraticCurveTo(sc.cardW/2,-sc.cardH/2,sc.cardW/2,-sc.cardH/2+r);
+  ctx.lineTo(sc.cardW/2,sc.cardH/2-r);ctx.quadraticCurveTo(sc.cardW/2,sc.cardH/2,sc.cardW/2-r,sc.cardH/2);
+  ctx.lineTo(-sc.cardW/2+r,sc.cardH/2);ctx.quadraticCurveTo(-sc.cardW/2,sc.cardH/2,-sc.cardW/2,sc.cardH/2-r);
+  ctx.lineTo(-sc.cardW/2,-sc.cardH/2+r);ctx.quadraticCurveTo(-sc.cardW/2,-sc.cardH/2,-sc.cardW/2+r,-sc.cardH/2);
+  ctx.closePath();ctx.fillStyle="#ffffff";ctx.fill();ctx.clip();
+  ctx.shadowColor="transparent";
+  ctx.drawImage(envAnim.card,-sc.cardW/2,-sc.cardH/2,sc.cardW,sc.cardH);
+  ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.stroke();
+  ctx.restore()}
+ drawEnvFront(ctx,sc.envX,sc.envY,sc.envW,sc.envH,"open");
+ if(st.flap<=0.5)tipY=drawEnvFlap(ctx,sc,st);
+ if(st.pulse>0){ctx.save();ctx.globalAlpha=(1-st.pulse)*0.55;ctx.strokeStyle=D.accent;
+  ctx.lineWidth=5;ctx.beginPath();
+  ctx.arc(sc.W/2,tipY,sc.envH*0.13+st.pulse*sc.envH*0.30,0,7);ctx.stroke();ctx.restore()}
+ if(st.sealAlpha>0.01){ctx.save();ctx.globalAlpha=st.sealAlpha;
+  drawSeal(ctx,sc.W/2,tipY,sc.envH*0.13*st.sealScale,D.seal,D.bg,currentFont().f);ctx.restore()}
+ if(st.sparkle>0.05){ctx.save();ctx.fillStyle=accent;
+  for(let i=0;i<26;i++){const a=i*2.39996,rr=sc.envW*(0.24+0.30*((i*37)%10)/10);
+   const px=sc.W/2+Math.cos(a)*rr,py=sc.envY+sc.envH*0.34+Math.sin(a)*rr*0.62-((t/9+i*53)%130);
+   const tw=0.5+0.5*Math.sin(t/260+i*1.7);
+   ctx.globalAlpha=st.sparkle*tw*0.75;
+   const r2=3+((i*29)%5);
+   ctx.beginPath();ctx.moveTo(px,py-r2*2);ctx.lineTo(px+r2*0.55,py);ctx.lineTo(px,py+r2*2);
+   ctx.lineTo(px-r2*0.55,py);ctx.closePath();ctx.fill()}
+  ctx.restore()}
+ ctx.restore();
+ if(!paid&&!guestMode){ctx.save();ctx.translate(sc.W/2,sc.envY+sc.envH/2);ctx.rotate(-0.42);ctx.globalAlpha=.16;
+  ctx.fillStyle="#8a6a2f";ctx.font="700 130px Montserrat,sans-serif";ctx.textAlign="center";
+  const wm=lang==="ar"?"معاينة":"APERÇU";for(let i=-1;i<=1;i++)ctx.fillText(wm,0,i*190);ctx.restore()}}
+function envReducedMotion(){try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
+function envTick(now){
+ envAnim.raf=requestAnimationFrame(envTick);
+ const dt=envAnim.last?Math.min(80,now-envAnim.last):16;envAnim.last=now;
+ if(envAnim.paused||envAnim.hover||!envAnim.visible||guestMode||document.hidden)return;
+ envAnim.t=(envAnim.t+dt)%ENV_LOOP;
+ drawEnvFrame(envAnim.t)}
 function drawEnvPreview(){
  const cv=$("envPrev");if(!cv)return;
- const sz=ENV_SIZES[envSizeIdx],W=1500,H=Math.round(W*sz.h/sz.w);
- if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
- const ctx=cv.getContext("2d");ctx.clearRect(0,0,W,H);
- drawEnvFront(ctx,0,0,W,H,true);
- if(!paid&&!guestMode){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-0.42);ctx.globalAlpha=.16;
-  ctx.fillStyle="#8a6a2f";ctx.font="700 130px Montserrat,sans-serif";ctx.textAlign="center";
-  const wm=lang==="ar"?"معاينة":"APERÇU";for(let i=-1;i<=1;i++)ctx.fillText(wm,0,i*190);ctx.restore()}
+ envAnim.scene=envSceneDims();
+ if(cv.width!==envAnim.scene.W||cv.height!==envAnim.scene.H){cv.width=envAnim.scene.W;cv.height=envAnim.scene.H}
+ try{envAnim.card=render(0.55)}catch(e){envAnim.card=null}
  const dis=!paid||guestMode;
  if($("dlEnvPdf"))$("dlEnvPdf").disabled=dis;
- if($("dlEnvPng"))$("dlEnvPng").disabled=dis}
+ if($("dlEnvPng"))$("dlEnvPng").disabled=dis;
+ if(!envAnim.bound){envAnim.bound=true;
+  cv.addEventListener("pointerenter",()=>{envAnim.hover=true});
+  cv.addEventListener("pointerleave",()=>{envAnim.hover=false});
+  cv.addEventListener("click",()=>{envAnim.paused=!envAnim.paused;drawEnvFrame(envAnim.t)});
+  if(window.IntersectionObserver){new window.IntersectionObserver(es=>{envAnim.visible=es[0].isIntersecting},{threshold:0.08}).observe(cv)}}
+ drawEnvFrame(envAnim.t);
+ if(envReducedMotion()){if(envAnim.raf){cancelAnimationFrame(envAnim.raf);envAnim.raf=0}drawEnvFrame(0);return}
+ if(!envAnim.raf){envAnim.last=0;envAnim.raf=requestAnimationFrame(envTick)}}
 function envNetCanvas(ppm){
  const sz=ENV_SIZES[envSizeIdx],g=envGeom(sz);
- const T=TEMPLATES[tpl],accent=theme||T.accent;
+ const D=envDesign(),T={bg:D.bg},accent=D.accent;
  const cv=document.createElement("canvas");
  cv.width=Math.round(g.NW*ppm);cv.height=Math.round(g.NH*ppm);
  const ctx=cv.getContext("2d");ctx.scale(ppm,ppm);
@@ -1835,7 +2052,7 @@ function envNetCanvas(ppm){
  panel([[sf,tf+H],[sf+W,tf+H],[sf+W-8,g.NH],[sf+8,g.NH]],0.09);
  drawEnvFront(ctx,sf,tf,W,H,false);
  const fam=currentFont().f;
- drawSeal(ctx,cx,tf*0.48,Math.min(17,H*0.13),accent,T.bg,fam);
+ drawSeal(ctx,cx,tf*0.48,Math.min(17,H*0.13),D.seal,D.bg,fam);
  ctx.strokeStyle=accent;ctx.lineWidth=0.45;ctx.setLineDash([2.4,1.8]);
  ctx.strokeRect(sf,tf,W,H);ctx.setLineDash([]);
  ctx.lineWidth=0.7;ctx.beginPath();
