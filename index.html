@@ -37,8 +37,8 @@ h1{font-family:"Playfair Display",serif;font-size:clamp(32px,6vw,56px);line-heig
 .card{background:#fff;border:1px solid #eadfc8;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(120,90,40,.08)}
 label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px;color:#6b5732}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.tpls button,.themes button{border:2px solid #e2d3b2;background:#fff;border-radius:12px;padding:10px 4px;cursor:pointer;font:inherit;font-size:12px}
-.tpls button.on,.themes button.on{border-color:#9a7b3f;background:#f7ecd4;font-weight:700}
+.tpls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.orns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:300px;overflow:auto;padding:2px}.tpls button,.orns button,.themes button{border:2px solid #e2d3b2;background:#fff;border-radius:12px;padding:10px 4px;cursor:pointer;font:inherit;font-size:12px}
+.tpls button.on,.orns button.on,.themes button.on{border-color:#9a7b3f;background:#f7ecd4;font-weight:700}
 .themes{display:flex;gap:8px;flex-wrap:wrap}.themes button{width:42px;height:42px;border-radius:50%;padding:0}
 canvas#prev{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 44px rgba(80,60,20,.25);background:#fff}
 .dls{display:grid;gap:10px;margin-top:14px}.note{color:#7a6a4d;font-size:14px;line-height:1.6}
@@ -70,6 +70,7 @@ footer{text-align:center;padding:34px 20px;color:#7a6a4d}footer a{color:#8a6a2f}
 <label data-i18n="photo"></label><input id="photo" type="file" accept="image/*">
 <label data-i18n="template"></label><div class="tpls" id="tpls"></div>
 <label data-i18n="theme"></label><div class="themes" id="themes"></div>
+<label id="ornLabel"></label><div class="orns" id="orns"></div>
 <label data-i18n="font"></label><input id="fontSearch" type="search" style="margin-bottom:8px"><select id="fontSel" size="6"></select>
 <div class="paidbox" id="paidBox" data-i18n="paid"></div>
 <p class="note" data-i18n="previewFree"></p>
@@ -149,6 +150,63 @@ function fontCompat(f,sc){return sc==="ar"?!!f.ar:sc==="cyr"?!!f.cyr:(!f.ar||!!f
 function currentFont(){const sc=nameScript();let f=FONTS[fontIdx];
  if(!fontCompat(f,sc)){const alt=FONTS.findIndex(x=>fontCompat(x,sc));if(alt>=0){fontIdx=alt;f=FONTS[alt]}}
  return f}
+
+/* 20 luxurious ornaments + none. Names translated x10. Drawn on canvas preview and every export. */
+const ORN_LABEL={fr:"Ornements luxueux",en:"Luxury ornaments",es:"Adornos lujosos",pt:"Ornamentos luxuosos",de:"Luxus-Ornamente",it:"Ornamenti di lusso",ar:"زخارف فاخرة",nl:"Luxe ornamenten",tr:"Lüks süslemeler",ru:"Роскошные украшения"};
+const ORNAMENTS=[
+{id:"none",name:{fr:"Aucun",en:"None",es:"Ninguno",pt:"Nenhum",de:"Keines",it:"Nessuno",ar:"بدون زخرفة",nl:"Geen",tr:"Yok",ru:"Без украшения"}},
+{id:"floral",name:{fr:"Coins floraux",en:"Floral corners",es:"Esquinas florales",pt:"Cantos florais",de:"Blütenecken",it:"Angoli floreali",ar:"زوايا مزهرة",nl:"Bloemhoeken",tr:"Çiçekli köşeler",ru:"Цветочные углы"}},
+{id:"filigree",name:{fr:"Filigrame doré",en:"Gold filigree",es:"Filigrana dorada",pt:"Filigrana dourada",de:"Goldfiligran",it:"Filigrana dorata",ar:"زخرفة ذهبية",nl:"Gouden filigraan",tr:"Altın telkari",ru:"Золотая филигрань"}},
+{id:"laurel",name:{fr:"Couronne de laurier",en:"Laurel wreath",es:"Corona de laurel",pt:"Coroa de louros",de:"Lorbeerkranz",it:"Corona d'alloro",ar:"إكليل غار",nl:"Laurierkrans",tr:"Defne çelengi",ru:"Лавровый венок"}},
+{id:"rings",name:{fr:"Alliances",en:"Wedding rings",es:"Alianzas",pt:"Alianças",de:"Eheringe",it:"Fedi nuziali",ar:"خواتم الزفاف",nl:"Trouwringen",tr:"Alyanslar",ru:"Обручальные кольца"}},
+{id:"doves",name:{fr:"Colombes",en:"Doves",es:"Palomas",pt:"Pombas",de:"Tauben",it:"Colombe",ar:"حمامتان",nl:"Duiven",tr:"Güvercinler",ru:"Голуби"}},
+{id:"hearts",name:{fr:"Cœurs",en:"Hearts",es:"Corazones",pt:"Corações",de:"Herzen",it:"Cuori",ar:"قلوب",nl:"Harten",tr:"Kalpler",ru:"Сердца"}},
+{id:"islamic",name:{fr:"Géométrie islamique",en:"Islamic geometry",es:"Geometría islámica",pt:"Geometria islâmica",de:"Islamische Geometrie",it:"Geometria islamica",ar:"زخرفة إسلامية",nl:"Islamitische geometrie",tr:"İslami geometri",ru:"Исламская геометрия"}},
+{id:"decofan",name:{fr:"Éventail art déco",en:"Art deco fan",es:"Abanico art déco",pt:"Leque art déco",de:"Art-déco-Fächer",it:"Ventaglio art déco",ar:"مروحة آرت ديكو",nl:"Art-deco waaier",tr:"Art deco yelpaze",ru:"Веер ар-деко"}},
+{id:"pearls",name:{fr:"Guirlande de perles",en:"Pearl garland",es:"Guirnalda de perlas",pt:"Grinalda de pérolas",de:"Perlenkranz",it:"Ghirlanda di perle",ar:"عقد لؤلؤ",nl:"Parelslinger",tr:"İnci çelengi",ru:"Жемчужная гирлянда"}},
+{id:"roses",name:{fr:"Roses",en:"Roses",es:"Rosas",pt:"Rosas",de:"Rosen",it:"Rose",ar:"ورود",nl:"Rozen",tr:"Güller",ru:"Розы"}},
+{id:"olive",name:{fr:"Branches d'olivier",en:"Olive branches",es:"Ramas de olivo",pt:"Ramos de oliveira",de:"Olivenzweige",it:"Rami d'ulivo",ar:"أغصان زيتون",nl:"Olijftakken",tr:"Zeytin dalları",ru:"Оливковые ветви"}},
+{id:"butterflies",name:{fr:"Papillons",en:"Butterflies",es:"Mariposas",pt:"Borboletas",de:"Schmetterlinge",it:"Farfalle",ar:"فراشات",nl:"Vlinders",tr:"Kelebekler",ru:"Бабочки"}},
+{id:"moonstars",name:{fr:"Lune et étoiles",en:"Moon and stars",es:"Luna y estrellas",pt:"Lua e estrelas",de:"Mond und Sterne",it:"Luna e stelle",ar:"قمر ونجوم",nl:"Maan en sterren",tr:"Ay ve yıldızlar",ru:"Луна и звёзды"}},
+{id:"crown",name:{fr:"Couronne royale",en:"Royal crown",es:"Corona real",pt:"Coroa real",de:"Königskrone",it:"Corona reale",ar:"تاج ملكي",nl:"Koninklijke kroon",tr:"Kraliyet tacı",ru:"Королевская корона"}},
+{id:"monogram",name:{fr:"Monogramme",en:"Monogram frame",es:"Monograma",pt:"Monograma",de:"Monogramm",it:"Monogramma",ar:"إطار الأحرف الأولى",nl:"Monogram",tr:"Monogram",ru:"Монограмма"}},
+{id:"peacock",name:{fr:"Plumes de paon",en:"Peacock feathers",es:"Plumas de pavo real",pt:"Penas de pavão",de:"Pfauenfedern",it:"Piume di pavone",ar:"ريش طاووس",nl:"Pauwenveren",tr:"Tavus kuşu tüyleri",ru:"Павлиньи перья"}},
+{id:"crystal",name:{fr:"Cristaux",en:"Crystal drops",es:"Cristales",pt:"Cristais",de:"Kristalle",it:"Cristalli",ar:"كريستال",nl:"Kristallen",tr:"Kristaller",ru:"Кристаллы"}},
+{id:"ribbon",name:{fr:"Nœud ruban",en:"Ribbon bow",es:"Lazo",pt:"Laço",de:"Schleife",it:"Fiocco",ar:"شريطة",nl:"Strik",tr:"Kurdele",ru:"Бант"}},
+{id:"magnolia",name:{fr:"Magnolia",en:"Magnolia branch",es:"Magnolia",pt:"Magnólia",de:"Magnolie",it:"Magnolia",ar:"غصن ماغنوليا",nl:"Magnolia",tr:"Manolya",ru:"Магнолия"}},
+{id:"vine",name:{fr:"Cadre de vigne",en:"Vine frame",es:"Marco de vid",pt:"Moldura de videira",de:"Rebenrahmen",it:"Cornice di vite",ar:"إطار كرمة",nl:"Wijnranklijst",tr:"Asma çerçevesi",ru:"Рамка из лозы"}}];
+let orn=0;
+function _leaf(ctx,x,y,len,wid,rot,fill){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.5,-wid,len,0);ctx.quadraticCurveTo(len*.5,wid,0,0);ctx.fillStyle=fill;ctx.fill();ctx.restore()}
+function _flower(ctx,x,y,r,petal,center){ctx.save();ctx.translate(x,y);for(let i=0;i<6;i++){ctx.save();ctx.rotate(i*Math.PI/3);ctx.beginPath();ctx.ellipse(r*.62,0,r*.62,r*.34,0,0,7);ctx.fillStyle=petal;ctx.globalAlpha=.88;ctx.fill();ctx.restore()}ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,r*.3,0,7);ctx.fillStyle=center;ctx.fill();ctx.restore()}
+function _heart(ctx,x,y,s,fill){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(0,28);ctx.bezierCurveTo(-52,-8,-30,-48,0,-24);ctx.bezierCurveTo(30,-48,52,-8,0,28);ctx.fillStyle=fill;ctx.fill();ctx.restore()}
+function _spark(ctx,x,y,r,fill){ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.moveTo(0,-r);ctx.quadraticCurveTo(0,0,r,0);ctx.quadraticCurveTo(0,0,0,r);ctx.quadraticCurveTo(0,0,-r,0);ctx.quadraticCurveTo(0,0,0,-r);ctx.fillStyle=fill;ctx.fill();ctx.restore()}
+function _spiral(ctx,x,y,r,dir,stroke){ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.beginPath();for(let a=0;a<Math.PI*4.4;a+=.18){const rr=r*(1-a/(Math.PI*5.2));const px=Math.cos(a)*rr,py=Math.sin(a)*rr;a===0?ctx.moveTo(px,py):ctx.lineTo(px,py)}ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.stroke();ctx.restore()}
+function drawOrnament(ctx,T,accent,W,H,n1,n2){
+ const id=ORNAMENTS[orn]?ORNAMENTS[orn].id:"none";if(id==="none")return;
+ const cx=W/2;ctx.save();ctx.strokeStyle=accent;ctx.fillStyle=accent;ctx.lineCap="round";ctx.lineJoin="round";
+ const corners=[[96,96,1,1],[W-96,96,-1,1],[96,H-96,1,-1],[W-96,H-96,-1,-1]];
+ if(id==="floral"){corners.forEach(c=>{ctx.save();ctx.translate(c[0],c[1]);ctx.scale(c[2],c[3]);_flower(ctx,26,26,44,accent,T.bg);_flower(ctx,96,14,28,accent,T.bg);_flower(ctx,14,96,28,accent,T.bg);_leaf(ctx,30,70,86,20,.7,accent);_leaf(ctx,70,30,86,20,.15,accent);ctx.restore()})}
+ else if(id==="filigree"){corners.forEach(c=>{ctx.save();ctx.translate(c[0],c[1]);ctx.scale(c[2],c[3]);_spiral(ctx,44,44,42,1,accent);_spiral(ctx,126,24,24,1,accent);_spiral(ctx,24,126,24,1,accent);ctx.beginPath();ctx.moveTo(0,86);ctx.quadraticCurveTo(86,86,86,0);ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(96,96,7,0,7);ctx.fill();ctx.restore()})}
+ else if(id==="laurel"){[-1,1].forEach(dir=>{for(let i=0;i<8;i++){const a=Math.PI*(.82-i*.105);const x=cx+dir*Math.cos(a)*250,y=178-Math.sin(a)*118;_leaf(ctx,x,y,72,17,dir>0?a-.5:Math.PI-a+.5,accent)}});_spark(ctx,cx,92,20,accent);ctx.beginPath();ctx.arc(cx,178,8,0,7);ctx.fill()}
+ else if(id==="rings"){ctx.lineWidth=9;ctx.beginPath();ctx.arc(cx-58,150,66,0,7);ctx.stroke();ctx.beginPath();ctx.arc(cx+58,150,66,0,7);ctx.stroke();ctx.save();ctx.translate(cx,62);ctx.rotate(Math.PI/4);ctx.fillRect(-17,-17,34,34);ctx.restore();_spark(ctx,cx-150,84,18,accent);_spark(ctx,cx+150,84,18,accent)}
+ else if(id==="doves"){[-1,1].forEach(dir=>{ctx.save();ctx.translate(cx+dir*118,150);ctx.scale(dir,1);ctx.beginPath();ctx.moveTo(-78,34);ctx.quadraticCurveTo(-8,-42,62,-18);ctx.quadraticCurveTo(96,-8,72,22);ctx.quadraticCurveTo(18,58,-48,50);ctx.quadraticCurveTo(-86,46,-78,34);ctx.fill();ctx.beginPath();ctx.moveTo(-16,-8);ctx.quadraticCurveTo(-74,-88,-118,-74);ctx.quadraticCurveTo(-72,-22,-34,22);ctx.closePath();ctx.globalAlpha=.72;ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(66,-22,21,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(84,-24);ctx.lineTo(112,-16);ctx.lineTo(84,-8);ctx.closePath();ctx.fill();ctx.restore()});_heart(ctx,cx,150,.75,accent)}
+ else if(id==="hearts"){_heart(ctx,cx,132,1.25,accent);_heart(ctx,cx-118,158,.8,accent);_heart(ctx,cx+118,158,.8,accent);_spark(ctx,cx-190,100,16,accent);_spark(ctx,cx+190,100,16,accent)}
+ else if(id==="islamic"){const star=(x,y,r)=>{ctx.save();ctx.translate(x,y);ctx.lineWidth=4;for(let k=0;k<2;k++){ctx.save();ctx.rotate(k*Math.PI/4);ctx.strokeRect(-r*.72,-r*.72,r*1.44,r*1.44);ctx.restore()}ctx.beginPath();ctx.arc(0,0,r*.34,0,7);ctx.stroke();ctx.beginPath();ctx.arc(0,0,7,0,7);ctx.fill();ctx.restore()};star(cx,148,72);star(112,112,42);star(W-112,112,42);star(112,H-112,42);star(W-112,H-112,42)}
+ else if(id==="decofan"){for(let i=-5;i<=5;i++){ctx.beginPath();ctx.moveTo(cx,226);ctx.lineTo(cx+i*58,84+Math.abs(i)*16);ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.arc(cx+i*58,84+Math.abs(i)*16,8,0,7);ctx.fill()}ctx.beginPath();ctx.arc(cx,226,86,Math.PI,2*Math.PI);ctx.stroke();ctx.beginPath();ctx.arc(cx,226,48,Math.PI,2*Math.PI);ctx.stroke()}
+ else if(id==="pearls"){for(let sw=0;sw<3;sw++){const x0=150+sw*330;for(let i=0;i<=14;i++){const t=i/14;const x=x0+t*300,y=78+Math.sin(t*Math.PI)*76;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.globalAlpha=.92;ctx.fill();ctx.beginPath();ctx.arc(x-3,y-3,3.5,0,7);ctx.fillStyle="#ffffff";ctx.fill();ctx.fillStyle=accent}}ctx.globalAlpha=1;_heart(ctx,cx,196,.55,accent)}
+ else if(id==="roses"){corners.forEach(c=>{ctx.save();ctx.translate(c[0],c[1]);ctx.scale(c[2],c[3]);[[30,30,46],[104,20,30],[20,104,30]].forEach(r=>{for(let k=4;k>0;k--){ctx.beginPath();ctx.arc(r[0],r[1],r[2]*k/4,0,7);ctx.globalAlpha=.32+k*.16;ctx.fill()}ctx.globalAlpha=1;_spiral(ctx,r[0],r[1],r[2]*.55,1,T.bg)});_leaf(ctx,44,84,92,20,.65,accent);_leaf(ctx,84,44,92,20,.1,accent);ctx.restore()})}
+ else if(id==="olive"){[-1,1].forEach(dir=>{ctx.save();ctx.translate(cx,0);ctx.scale(dir,1);ctx.beginPath();ctx.moveTo(24,H-128);ctx.quadraticCurveTo(230,H-190,430,H-118);ctx.lineWidth=5;ctx.stroke();for(let i=0;i<7;i++){const x=70+i*56,y=H-142-Math.sin(i/6*Math.PI)*38;_leaf(ctx,x,y,66,15,-.55+(i%2)*.85,accent);if(i%2===0){ctx.beginPath();ctx.arc(x+18,y+24,11,0,7);ctx.fill()}}ctx.restore()});_spark(ctx,cx,H-150,17,accent)}
+ else if(id==="butterflies"){[[cx-210,132,1],[cx,104,1.25],[cx+210,132,-1],[150,H-150,1],[W-150,H-150,-1]].forEach(b=>{ctx.save();ctx.translate(b[0],b[1]);ctx.scale(b[2],1);[-1,1].forEach(d=>{ctx.beginPath();ctx.ellipse(d*34,-18,38,24,d*-.55,0,7);ctx.globalAlpha=.85;ctx.fill();ctx.beginPath();ctx.ellipse(d*28,24,30,20,d*.5,0,7);ctx.fill()});ctx.globalAlpha=1;ctx.beginPath();ctx.ellipse(0,0,7,34,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(0,-30);ctx.quadraticCurveTo(-24,-58,-38,-56);ctx.moveTo(0,-30);ctx.quadraticCurveTo(24,-58,38,-56);ctx.lineWidth=3;ctx.stroke();ctx.restore()})}
+ else if(id==="moonstars"){ctx.beginPath();ctx.arc(cx,142,72,0,7);ctx.arc(cx+34,122,62,0,7,true);ctx.fill("evenodd");_spark(ctx,cx+118,104,26,accent);_spark(ctx,cx-150,92,18,accent);_spark(ctx,cx+176,176,16,accent);_spark(ctx,cx-196,178,14,accent)}
+ else if(id==="crown"){ctx.beginPath();ctx.moveTo(cx-130,196);ctx.lineTo(cx-150,92);ctx.lineTo(cx-62,146);ctx.lineTo(cx,64);ctx.lineTo(cx+62,146);ctx.lineTo(cx+150,92);ctx.lineTo(cx+130,196);ctx.closePath();ctx.fill();ctx.fillRect(cx-130,206,260,20);[[-150,80],[0,50],[150,80]].forEach(p=>{ctx.beginPath();ctx.arc(cx+p[0],p[1],17,0,7);ctx.fill()});ctx.fillStyle=T.bg;[-72,0,72].forEach(x=>{ctx.save();ctx.translate(cx+x,168);ctx.rotate(Math.PI/4);ctx.fillRect(-13,-13,26,26);ctx.restore()})}
+ else if(id==="monogram"){ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(cx,150,150,88,0,0,7);ctx.stroke();ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx,150,134,74,0,0,7);ctx.stroke();[-1,1].forEach(d=>{_leaf(ctx,cx+d*150,150,58,14,d>0?-.4:Math.PI+.4,accent);_spark(ctx,cx+d*196,150,14,accent)});const ini=((n1||"L").trim().charAt(0)||"L")+" & "+((n2||"A").trim().charAt(0)||"A");ctx.fillStyle=accent;ctx.textAlign="center";ctx.font="700 76px 'Playfair Display',serif";ctx.fillText(ini,cx,178)}
+ else if(id==="peacock"){for(let i=-3;i<=3;i++){ctx.save();ctx.translate(cx,238);ctx.rotate(i*.3);ctx.beginPath();ctx.ellipse(0,-104,34,104,0,0,7);ctx.globalAlpha=.55;ctx.lineWidth=4;ctx.stroke();ctx.beginPath();ctx.ellipse(0,-142,19,42,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(0,-142,9,22,0,0,7);ctx.fillStyle=T.bg;ctx.fill();ctx.restore()}ctx.globalAlpha=1}
+ else if(id==="crystal"){for(let i=0;i<13;i++){const x=120+i*84,len=70+((i*53)%110);ctx.beginPath();ctx.moveTo(x,58);ctx.lineTo(x,58+len);ctx.lineWidth=2;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1;ctx.save();ctx.translate(x,78+len);ctx.rotate(Math.PI/4);const r=13+(i%3)*5;ctx.fillRect(-r/1.4,-r/1.4,r*1.42,r*1.42);ctx.restore();_spark(ctx,x+26,66+len,10,accent)}}
+ else if(id==="ribbon"){[-1,1].forEach(d=>{ctx.save();ctx.translate(cx,142);ctx.scale(d,1);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(90,-78,196,-64,190,0);ctx.bezierCurveTo(196,64,90,78,0,0);ctx.fill();ctx.beginPath();ctx.moveTo(8,22);ctx.lineTo(86,112);ctx.lineTo(34,116);ctx.lineTo(-6,52);ctx.closePath();ctx.globalAlpha=.8;ctx.fill();ctx.restore()});ctx.globalAlpha=1;ctx.beginPath();ctx.ellipse(cx,142,34,42,0,0,7);ctx.fill();_heart(ctx,cx,142,.42,T.bg)}
+ else if(id==="magnolia"){ctx.beginPath();ctx.moveTo(70,250);ctx.quadraticCurveTo(300,90,560,120);ctx.lineWidth=6;ctx.stroke();ctx.beginPath();ctx.moveTo(W-70,250);ctx.quadraticCurveTo(W-300,90,W-560,120);ctx.stroke();[[180,158,52],[330,118,42],[500,124,34],[W-180,158,52],[W-330,118,42],[W-500,124,34]].forEach(f=>_flower(ctx,f[0],f[1],f[2],accent,T.bg));[[250,150,.4],[430,116,.1],[W-250,150,2.7],[W-430,116,3]].forEach(l=>_leaf(ctx,l[0],l[1],82,19,l[2],accent))}
+ else if(id==="vine"){ctx.lineWidth=4;ctx.strokeRect(62,62,W-124,H-124);for(let x=110;x<W-90;x+=92){_leaf(ctx,x,62,58,15,.25,accent);_leaf(ctx,x,H-62,58,15,-.25,accent)}for(let y=150;y<H-110;y+=104){_leaf(ctx,62,y,58,15,1.25,accent);_leaf(ctx,W-62,y,58,15,1.9,accent)}corners.forEach(c=>_flower(ctx,c[0]-34*c[2]+34,c[1]-34*c[3]+34,30,accent,T.bg))}
+ ctx.restore();
+}
 let tpl=0,theme=null,fontIdx=0,photoImg=null;
 const $=id=>document.getElementById(id);
 function isAr(s){return /[\u0600-\u06FF]/.test(s||"")}
@@ -177,6 +235,7 @@ function render(scale){
  const n1=$("n1").value.trim()||"Léa",n2=$("n2").value.trim()||"Adam";
  const ar=isAr(n1+n2)||lang==="ar";
  const fam=currentFont().f, bodyFam=ar?"Cairo,sans-serif":"Montserrat,sans-serif";
+ drawOrnament(ctx,T,accent,W,H,n1,n2);
  ctx.textAlign="center";ctx.fillStyle=accent;
  ctx.font="600 34px "+bodyFam;ctx.fillText(t("saveDate").toUpperCase(),W/2,250);
  let y=430;
@@ -215,6 +274,8 @@ function refresh(){const cv=render(1);const p=$("prev");p.getContext("2d").drawI
 function buildControls(){
  const box=$("tpls");box.innerHTML="";TEMPLATES.forEach((T,i)=>{const b=document.createElement("button");b.textContent=(T.name[lang]||T.name.en);b.className=i===tpl?"on":"";b.onclick=()=>{tpl=i;buildControls();refresh()};box.appendChild(b)});
  const th=$("themes");th.innerHTML="";THEMES.forEach(c=>{const b=document.createElement("button");b.style.background=c;b.className=theme===c?"on":"";b.onclick=()=>{theme=theme===c?null:c;buildControls();refresh()};th.appendChild(b)});
+ $("ornLabel").textContent=ORN_LABEL[lang]||ORN_LABEL.en;
+ const ob=$("orns");ob.innerHTML="";ORNAMENTS.forEach((o,i)=>{const b=document.createElement("button");b.textContent=(o.name[lang]||o.name.en);b.className=i===orn?"on":"";b.onclick=()=>{orn=i;buildControls();refresh()};ob.appendChild(b)});
  const fs=$("fontSel");const sc=nameScript();currentFont();
  const q=($("fontSearch").value||"").toLowerCase();
  $("fontSearch").placeholder=FONT_SEARCH_PH[lang]||FONT_SEARCH_PH.en;
