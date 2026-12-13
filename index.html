@@ -235,7 +235,9 @@ function applyLang(l,push){
  $("langSel").value=l;
  try{localStorage.setItem("lubana_maleel_lang",l)}catch(e){}
  if(push){const u=new URL(location.href);u.searchParams.set("lang",l);history.replaceState(null,"",u)}
- buildControls();refresh();
+ const _defs=[["Léa","Adam"],["ليلى","آدم"],["Лея","Адам"]];const _cur=[$("n1").value,$("n2").value];
+ if(_defs.some(d=>d[0]===_cur[0]&&d[1]===_cur[1])){const _t=l==="ar"?_defs[1]:l==="ru"?_defs[2]:_defs[0];$("n1").value=_t[0];$("n2").value=_t[1]}
+ buildControls();refresh();loadFont(currentFont()).then(refresh);
 }
 function download(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function makePdf(jpegDataUrl){
