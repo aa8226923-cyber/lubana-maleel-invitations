@@ -60,6 +60,8 @@ footer{text-align:center;padding:34px 20px;color:#7a6a4d}footer a{color:#8a6a2f}
 .rsvp-card{background:#fff;border:1px solid #eadfc8;border-radius:20px;padding:20px;margin-top:18px;text-align:start}
 .rsvp-card h3{text-align:center;margin:0 0 6px;font-family:"Playfair Display",serif}
 #digitalLink{margin-top:10px;font-size:13px}
+canvas#envPrev{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 44px rgba(80,60,20,.25);background:#fff}
+.env-wrap{max-width:1180px;margin:auto;padding:0 20px 20px}
 </style></head>
 <body>
 <header><div class="logo">Lubana Maleel Invitations<small>BY LUBANA MALEEL · PAR AHMAD HILAL DESIGN</small></div>
@@ -86,6 +88,7 @@ footer{text-align:center;padding:34px 20px;color:#7a6a4d}footer a{color:#8a6a2f}
 <label data-i18n="theme"></label><div class="themes" id="themes"></div>
 <label id="ornLabel"></label><div class="orns" id="orns"></div>
 <label data-i18n="font"></label><input id="fontSearch" type="search" style="margin-bottom:8px"><select id="fontSel" size="6"></select>
+<label id="invSizeLabel"></label><select id="invSizeSel"></select>
 <div class="paidbox" id="paidBox" data-i18n="paid"></div>
 <p class="note" data-i18n="previewFree"></p>
 <div class="dls"><button class="btn" id="unlockBtn" data-i18n="unlock"></button>
@@ -99,6 +102,15 @@ footer{text-align:center;padding:34px 20px;color:#7a6a4d}footer a{color:#8a6a2f}
 </div>
 <div><canvas id="prev" width="1240" height="1754"></canvas><p class="note" id="countdown" style="text-align:center;font-weight:700"></p></div>
 </main>
+<section class="env-wrap" id="envelope"><div class="card"><h2 id="envTitle"></h2><p class="note" id="envNote"></p>
+<div class="wrap" style="padding:0">
+<div><label id="guestNameLabel"></label><input id="guestNameEnv">
+<label id="envSizeLabel"></label><select id="envSizeSel"></select>
+<p class="note" id="envPrintNote"></p>
+<div class="dls"><button class="btn" id="dlEnvPdf" disabled></button>
+<button class="btn" id="dlEnvPng" disabled></button></div></div>
+<div><canvas id="envPrev" width="1500" height="1060"></canvas></div>
+</div></div></section>
 <section style="max-width:860px;margin:auto;padding:20px"><h2 data-i18n="faqT"></h2>
 <details><summary data-i18n="faq1q"></summary><p class="note" data-i18n="faq1a"></p></details>
 <details><summary data-i18n="faq2q"></summary><p class="note" data-i18n="faq2a"></p></details>
@@ -300,14 +312,14 @@ function render(scale){
  if(!paid&&!guestMode){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-0.5);ctx.globalAlpha=.16;ctx.fillStyle="#8a6a2f";ctx.font="700 150px Montserrat,sans-serif";const wm=lang==="ar"?"معاينة":"APERÇU";for(let i=-2;i<=2;i++)ctx.fillText(wm,0,i*300);ctx.restore()}
  return cv;
 }
-function refresh(){const cv=render(1);const p=$("prev");p.getContext("2d").drawImage(cv,0,0);
+function refresh(){const cv=render(1);const p=$("prev");const comp=composeFrom(cv,1240/INV_SIZES[invSizeIdx].w);if(p.width!==comp.width||p.height!==comp.height){p.width=comp.width;p.height=comp.height}p.getContext("2d").drawImage(comp,0,0);
  const dv=$("date").value;let cd="";
  if(dv){const d=Math.ceil((new Date(dv+"T12:00:00")-new Date())/86400000);if(d>0)cd=t("countdown").replace("{d}",d)}
  $("countdown").textContent=cd;
  $("paidBox").style.display=paid?"block":"none";
  $("unlockBtn").style.display=paid?"none":"block";
  ["dlPdf","dlPng","dlShare"].forEach(id=>$(id).disabled=!paid||guestMode);
- updateDigital();
+ updateDigital();drawEnvPreview();
  if(guestMode){const g=$("guestCanvas");if(g)g.getContext("2d").drawImage(cv,0,0)}
 }
 function buildControls(){
@@ -315,7 +327,7 @@ function buildControls(){
  const th=$("themes");th.innerHTML="";THEMES.forEach(c=>{const b=document.createElement("button");b.style.background=c;b.className=theme===c?"on":"";b.onclick=()=>{theme=theme===c?null:c;buildControls();refresh()};th.appendChild(b)});
  $("ornLabel").textContent=ORN_LABEL[lang]||ORN_LABEL.en;
  const ob=$("orns");ob.innerHTML="";ORNAMENTS.forEach((o,i)=>{const b=document.createElement("button");b.textContent=(o.name[lang]||o.name.en);b.className=i===orn?"on":"";b.onclick=()=>{orn=i;buildControls();refresh()};ob.appendChild(b)});
- applyDigitalLang();
+ applyDigitalLang();applyEnvLang();
  const fs=$("fontSel");const sc=nameScript();currentFont();
  const q=($("fontSearch").value||"").toLowerCase();
  $("fontSearch").placeholder=FONT_SEARCH_PH[lang]||FONT_SEARCH_PH.en;
@@ -341,9 +353,9 @@ function applyLang(l,push){
  buildControls();refresh();loadFont(currentFont()).then(refresh);
 }
 function download(url,name){const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
-function makePdf(jpegDataUrl){
+function makePdf(jpegDataUrl,pageWmm,pageHmm,imgW,imgH){
  const bin=atob(jpegDataUrl.split(",")[1]);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
- const W=420,H=595; // A5 points
+ const W=Math.round((pageWmm||148)*72/25.4),H=Math.round((pageHmm||210)*72/25.4); // page size in points
  const objs=[];
  objs[1]="<< /Type /Catalog /Pages 2 0 R >>";
  objs[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
@@ -354,7 +366,7 @@ function makePdf(jpegDataUrl){
  const enc=new TextEncoder();let parts=[enc.encode(pdf)];let len=parts[0].length;
  function addObj(n,contentBytes){offsets[n]=len;const head=enc.encode(n+" 0 obj\n");parts.push(head);len+=head.length;parts.push(contentBytes);len+=contentBytes.length;const tail=enc.encode("\nendobj\n");parts.push(tail);len+=tail.length}
  addObj(1,enc.encode(objs[1]));addObj(2,enc.encode(objs[2]));addObj(3,enc.encode(objs[3]));
- const imgHead=enc.encode("<< /Type /XObject /Subtype /Image /Width 2480 /Height 3508 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
+ const imgHead=enc.encode("<< /Type /XObject /Subtype /Image /Width "+(imgW||2480)+" /Height "+(imgH||3508)+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+bytes.length+" >>\nstream\n");
  const imgTail=enc.encode("\nendstream");
  const imgAll=new Uint8Array(imgHead.length+bytes.length+imgTail.length);imgAll.set(imgHead,0);imgAll.set(bytes,imgHead.length);imgAll.set(imgTail,imgHead.length+bytes.length);
  addObj(4,imgAll);addObj(5,enc.encode(objs[5]));
@@ -1701,6 +1713,168 @@ function initGuest(a){guestMode=true;guestState=a;
  setInterval(guestTick,1000);
  return LANGS.includes(a[1])?a[1]:null}
 
+/* ===== Elegant printable envelope + international sizes ===== */
+const ENV_SIZES=[
+ {id:"C6",label:"C6 · 114 × 162 mm",w:162,h:114},
+ {id:"DL",label:"DL · 110 × 220 mm",w:220,h:110},
+ {id:"C5",label:"C5 · 162 × 229 mm",w:229,h:162},
+ {id:"A5",label:"A5 · 162 × 229 mm",w:229,h:162},
+ {id:"A2",label:"A2 (US) · 4.375 × 5.75 in",w:146,h:111},
+ {id:"A6",label:"A6 (US) · 4.75 × 6.5 in",w:165,h:121},
+ {id:"A7",label:"A7 (US) · 5.25 × 7.25 in",w:184,h:133},
+ {id:"A9",label:"A9 (US) · 5.75 × 8.75 in",w:222,h:146},
+ {id:"SQ6",label:"Square · 6 × 6 in",w:152,h:152},
+ {id:"SQ160",label:"Square · 160 × 160 mm",w:160,h:160}];
+const INV_SIZES=[
+ {id:"A5",label:"A5 · 148 × 210 mm",w:148,h:210},
+ {id:"A6",label:"A6 · 105 × 148 mm",w:105,h:148},
+ {id:"DL",label:"DL · 99 × 210 mm",w:99,h:210},
+ {id:"5x7",label:"5 × 7 in · 127 × 178 mm",w:127,h:178},
+ {id:"4x6",label:"4 × 6 in · 102 × 152 mm",w:102,h:152},
+ {id:"SQ148",label:"Square · 148 × 148 mm",w:148,h:148}];
+let envSizeIdx=2,invSizeIdx=0;
+const ENV_I18N={
+fr:{envT:"Enveloppe élégante assortie",envNote:"Une enveloppe assortie à votre modèle, vos couleurs et votre ornement, avec le nom de l'invité, monogramme et cachet de cire. Aperçu gratuit avec filigrane, téléchargement après paiement.",guestName:"Nom de l'invité (sur l'enveloppe)",guestExample:"Famille Martin",envSize:"Taille de l'enveloppe",invSize:"Taille d'impression du faire-part",dlEnvPdf:"Télécharger l'enveloppe PDF (patron à découper)",dlEnvPng:"Télécharger l'enveloppe PNG (patron)",glue:"colle",printNote:"Imprimez à 100 % (taille réelle), découpez le contour plein, pliez sur les pointillés, collez les rabots latéraux et du bas. Les grands formats demandent un papier plus grand que A4 ou un imprimeur."},
+en:{envT:"Matching elegant envelope",envNote:"An envelope matching your template, colours and ornament, with the guest name, monogram and wax seal. Free watermarked preview, download after payment.",guestName:"Guest name (on the envelope)",guestExample:"The Martin Family",envSize:"Envelope size",invSize:"Invitation print size",dlEnvPdf:"Download envelope PDF (cut-out net)",dlEnvPng:"Download envelope PNG (net)",glue:"glue",printNote:"Print at 100% (actual size), cut the solid outline, fold on the dashed lines, glue the side and bottom flaps. Large sizes need paper bigger than A4 or a print shop."},
+es:{envT:"Sobre elegante a juego",envNote:"Un sobre a juego con tu plantilla, colores y adorno, con el nombre del invitado, monograma y sello de lacre. Vista previa gratuita con marca de agua, descarga tras el pago.",guestName:"Nombre del invitado (en el sobre)",guestExample:"Familia Martín",envSize:"Tamaño del sobre",invSize:"Tamaño de impresión de la invitación",dlEnvPdf:"Descargar sobre PDF (patrón para recortar)",dlEnvPng:"Descargar sobre PNG (patrón)",glue:"pegar",printNote:"Imprime al 100 % (tamaño real), recorta el contorno continuo, dobla por las líneas discontinuas y pega las solapas laterales e inferior. Los formatos grandes necesitan papel mayor que A4 o una imprenta."},
+pt:{envT:"Envelope elegante a condizer",envNote:"Um envelope a condizer com o modelo, as cores e o ornamento, com o nome do convidado, monograma e selo de lacre. Pré-visualização gratuita com marca de água, download após pagamento.",guestName:"Nome do convidado (no envelope)",guestExample:"Família Martins",envSize:"Tamanho do envelope",invSize:"Tamanho de impressão do convite",dlEnvPdf:"Descarregar envelope PDF (molde para recortar)",dlEnvPng:"Descarregar envelope PNG (molde)",glue:"colar",printNote:"Imprima a 100 % (tamanho real), recorte o contorno contínuo, dobre nas linhas tracejadas e cole as abas laterais e inferior. Os formatos grandes precisam de papel maior que A4 ou de uma gráfica."},
+de:{envT:"Passender eleganter Umschlag",envNote:"Ein Umschlag passend zu Vorlage, Farben und Ornament, mit Gastname, Monogramm und Wachssiegel. Kostenlose Vorschau mit Wasserzeichen, Download nach Zahlung.",guestName:"Name des Gastes (auf dem Umschlag)",guestExample:"Familie Martin",envSize:"Umschlaggröße",invSize:"Druckgröße der Einladung",dlEnvPdf:"Umschlag PDF herunterladen (Schnittmuster)",dlEnvPng:"Umschlag PNG herunterladen (Muster)",glue:"kleben",printNote:"Bei 100 % drucken (Originalgröße), durchgezogene Linie ausschneiden, an den gestrichelten Linien falten, Seiten- und Bodenklappen kleben. Große Formate brauchen Papier größer als A4 oder eine Druckerei."},
+it:{envT:"Busta elegante abbinata",envNote:"Una busta abbinata a modello, colori e ornamento, con nome dell'invitato, monogramma e sigillo in ceralacca. Anteprima gratuita con filigrana, download dopo il pagamento.",guestName:"Nome dell'invitato (sulla busta)",guestExample:"Famiglia Martini",envSize:"Formato della busta",invSize:"Formato di stampa dell'invito",dlEnvPdf:"Scarica busta PDF (modello da ritagliare)",dlEnvPng:"Scarica busta PNG (modello)",glue:"colla",printNote:"Stampa al 100 % (dimensione reale), ritaglia il contorno continuo, piega sulle linee tratteggiate e incolla le alette laterali e inferiore. I formati grandi richiedono carta più grande di A4 o una tipografia."},
+ar:{envT:"ظرف أنيق متناسق مع الدعوة",envNote:"ظرف بنفس قالب وألوان وزخرفة بطاقتك، عليه اسم الضيف والأحرف الأولى وختم شمعي. المعاينة مجانية مع علامة مائية، والتنزيل بعد الدفع.",guestName:"اسم الضيف (على الظرف)",guestExample:"عائلة النور",envSize:"مقاس الظرف",invSize:"مقاس طباعة الدعوة",dlEnvPdf:"تنزيل الظرف PDF (قالب للقص)",dlEnvPng:"تنزيل الظرف PNG (قالب)",glue:"غراء",printNote:"اطبع بمقياس 100٪ (المقاس الحقيقي)، قص على الخط المتصل، اطوِ على الخطوط المتقطعة، والصق الجوانب والأسفل. المقاسات الكبيرة تحتاج ورق أكبر من A4 أو مطبعة."},
+nl:{envT:"Passende elegante envelop",envNote:"Een envelop passend bij uw sjabloon, kleuren en ornament, met gastnaam, monogram en lakzegel. Gratis voorbeeld met watermerk, download na betaling.",guestName:"Naam van de gast (op de envelop)",guestExample:"Familie Martin",envSize:"Envelopformaat",invSize:"Drukformaat van de uitnodiging",dlEnvPdf:"Envelop PDF downloaden (uitknippatroon)",dlEnvPng:"Envelop PNG downloaden (patroon)",glue:"lijm",printNote:"Print op 100 % (werkelijke grootte), knip de doorlopende lijn uit, vouw op de stippellijnen en lijm de zij- en onderkleppen. Grote formaten vragen papier groter dan A4 of een drukkerij."},
+tr:{envT:"Uyumlu zarif zarf",envNote:"Şablonunuz, renkleriniz ve süslemenizle uyumlu, konuk adı, monogram ve balmumu mührü olan bir zarf. Ücretsiz filigranlı önizleme, ödeme sonrası indirme.",guestName:"Konuk adı (zarfın üzerinde)",guestExample:"Martin Ailesi",envSize:"Zarf boyutu",invSize:"Davetiye baskı boyutu",dlEnvPdf:"Zarf PDF indir (kesim kalıbı)",dlEnvPng:"Zarf PNG indir (kalıp)",glue:"yapıştır",printNote:"%100 ölçekte (gerçek boyut) yazdırın, düz çizgiyi kesin, kesikli çizgilerden katlayın, yan ve alt kapakları yapıştırın. Büyük boyutlar A4'ten büyük kağıt veya matbaa ister."},
+ru:{envT:"Элегантный конверт в тон",envNote:"Конверт в тон шаблону, цветам и орнаменту, с именем гостя, монограммой и сургучной печатью. Бесплатный просмотр с водяным знаком, скачивание после оплаты.",guestName:"Имя гостя (на конверте)",guestExample:"Семья Мартен",envSize:"Размер конверта",invSize:"Размер печати приглашения",dlEnvPdf:"Скачать конверт PDF (выкройка)",dlEnvPng:"Скачать конверт PNG (выкройка)",glue:"клей",printNote:"Печатайте в масштабе 100 % (реальный размер), вырежьте по сплошной линии, согните по пунктиру и склейте боковые и нижний клапаны. Большие форматы требуют бумагу больше A4 или типографию."}};
+function et(k){return (ENV_I18N[lang]&&ENV_I18N[lang][k])||ENV_I18N.fr[k]||k}
+function envGeom(sz){const sf=Math.min(22,Math.max(14,sz.w*0.1)),tf=sz.h*0.62,bf=sz.h*0.55;
+ return {sf:sf,tf:tf,bf:bf,NW:sz.w+2*sf,NH:tf+sz.h+bf}}
+function initials(){const a=($("n1").value.trim()||"L"),b=($("n2").value.trim()||"A");
+ return (Array.from(a)[0]||"")+" & "+(Array.from(b)[0]||"")}
+function drawSeal(ctx,x,y,r,accent,bg,fam){
+ ctx.save();ctx.translate(x,y);
+ ctx.beginPath();for(let i=0;i<28;i++){const a=i/28*Math.PI*2,rr=r*(i%2?0.94:1.03);
+  const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i===0?ctx.moveTo(px,py):ctx.lineTo(px,py)}ctx.closePath();
+ ctx.fillStyle=accent;ctx.shadowColor="rgba(0,0,0,.3)";ctx.shadowBlur=r*0.16;ctx.shadowOffsetY=r*0.06;ctx.fill();
+ ctx.shadowColor="transparent";ctx.globalAlpha=.28;ctx.fillStyle="#ffffff";
+ ctx.beginPath();ctx.ellipse(-r*0.34,-r*0.42,r*0.42,r*0.24,-0.7,0,7);ctx.fill();ctx.globalAlpha=1;
+ ctx.strokeStyle=bg;ctx.lineWidth=Math.max(2,r*0.035);
+ ctx.beginPath();ctx.arc(0,0,r*0.78,0,7);ctx.stroke();
+ ctx.fillStyle=bg;ctx.textAlign="center";ctx.textBaseline="middle";
+ fitFont(ctx,initials(),r*0.62,fam,r*1.35,"700");
+ ctx.fillText(initials(),0,r*0.03);ctx.restore()}
+function linerPattern(ctx,x,y,w,h,accent){
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ ctx.strokeStyle=accent;ctx.fillStyle=accent;ctx.globalAlpha=.34;ctx.lineWidth=2;
+ const step=Math.max(34,w/16);
+ for(let px=x-step;px<x+w+step;px+=step)for(let py=y-step;py<y+h+step;py+=step){
+  ctx.save();ctx.translate(px+((Math.round((py-y)/step)%2)?step/2:0),py);ctx.rotate(Math.PI/4);
+  ctx.strokeRect(-step*0.2,-step*0.2,step*0.4,step*0.4);ctx.restore();
+  ctx.beginPath();ctx.arc(px,py,3,0,7);ctx.fill()}
+ ctx.restore()}
+function drawEnvFront(ctx,x,y,w,h,withFlap){
+ const T=TEMPLATES[tpl],accent=theme||T.accent;
+ const n1=$("n1").value.trim()||"Léa",n2=$("n2").value.trim()||"Adam";
+ const ar=isAr(n1+n2)||lang==="ar";
+ const fam=currentFont().f,bodyFam=ar?"Cairo,sans-serif":"Montserrat,sans-serif";
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle=T.bg;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+ ctx.save();ctx.scale(w/1240,w/1240);drawOrnament(ctx,T,accent,1240,1754,n1,n2);ctx.restore();
+ ctx.restore();
+ ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,h*0.004);
+ ctx.strokeRect(h*0.045,h*0.045,w-h*0.09,h-h*0.09);
+ ctx.lineWidth=1;ctx.strokeRect(h*0.07,h*0.07,w-h*0.14,h-h*0.14);
+ ctx.textAlign="center";ctx.fillStyle=accent;
+ ctx.font="600 "+Math.round(h*0.045)+"px "+bodyFam;
+ ctx.fillText((n1+"  &  "+n2).toUpperCase(),w/2,h*0.17);
+ const guest=($("guestNameEnv")&&$("guestNameEnv").value.trim())||et("guestExample");
+ ctx.fillStyle=T.ink;fitFont(ctx,guest,h*0.17,fam,w*0.8);
+ ctx.fillText(guest,w/2,h*0.56);
+ ctx.fillStyle=accent;ctx.font="500 "+Math.round(h*0.042)+"px "+bodyFam;
+ const dv=$("date").value;let ds="";
+ if(dv){try{ds=new Intl.DateTimeFormat(lang==="ar"?"ar":lang,{day:"numeric",month:"long",year:"numeric"}).format(new Date(dv+"T12:00:00"))}catch(e){ds=dv}}
+ if(ds)ctx.fillText(ds,w/2,h*0.72);
+ if(withFlap){
+  ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w/2,h*0.54);ctx.closePath();ctx.clip();
+  ctx.fillStyle=T.bg;ctx.fillRect(0,0,w,h*0.54);linerPattern(ctx,0,0,w,h*0.54,accent);ctx.restore();
+  ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,h*0.005);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w/2,h*0.54);ctx.lineTo(w,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,h);ctx.lineTo(w*0.3,h*0.58);ctx.moveTo(w,h);ctx.lineTo(w*0.7,h*0.58);ctx.stroke();
+  drawSeal(ctx,w/2,h*0.54,h*0.13,accent,T.bg,fam);
+ }else{
+  drawSeal(ctx,w/2,h*0.88,h*0.085,accent,T.bg,fam);
+ }
+ ctx.restore()}
+function drawEnvPreview(){
+ const cv=$("envPrev");if(!cv)return;
+ const sz=ENV_SIZES[envSizeIdx],W=1500,H=Math.round(W*sz.h/sz.w);
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const ctx=cv.getContext("2d");ctx.clearRect(0,0,W,H);
+ drawEnvFront(ctx,0,0,W,H,true);
+ if(!paid&&!guestMode){ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-0.42);ctx.globalAlpha=.16;
+  ctx.fillStyle="#8a6a2f";ctx.font="700 130px Montserrat,sans-serif";ctx.textAlign="center";
+  const wm=lang==="ar"?"معاينة":"APERÇU";for(let i=-1;i<=1;i++)ctx.fillText(wm,0,i*190);ctx.restore()}
+ const dis=!paid||guestMode;
+ if($("dlEnvPdf"))$("dlEnvPdf").disabled=dis;
+ if($("dlEnvPng"))$("dlEnvPng").disabled=dis}
+function envNetCanvas(ppm){
+ const sz=ENV_SIZES[envSizeIdx],g=envGeom(sz);
+ const T=TEMPLATES[tpl],accent=theme||T.accent;
+ const cv=document.createElement("canvas");
+ cv.width=Math.round(g.NW*ppm);cv.height=Math.round(g.NH*ppm);
+ const ctx=cv.getContext("2d");ctx.scale(ppm,ppm);
+ const sf=g.sf,tf=g.tf,bf=g.bf,W=sz.w,H=sz.h,cx=sf+W/2;
+ ctx.fillStyle="#ffffff";ctx.fillRect(0,0,g.NW,g.NH);
+ const panel=(pts,shade)=>{ctx.beginPath();pts.forEach((pt,i)=>i===0?ctx.moveTo(pt[0],pt[1]):ctx.lineTo(pt[0],pt[1]));
+  ctx.closePath();ctx.fillStyle=T.bg;ctx.fill();
+  if(shade){ctx.globalAlpha=shade;ctx.fillStyle=accent;ctx.fill();ctx.globalAlpha=1}};
+ panel([[sf,tf],[sf+W,tf],[cx,0]],0.05);
+ ctx.save();ctx.beginPath();ctx.moveTo(sf,tf);ctx.lineTo(sf+W,tf);ctx.lineTo(cx,0);ctx.closePath();ctx.clip();
+ linerPattern(ctx,sf,0,W,tf,accent);ctx.restore();
+ panel([[0,tf+8],[sf,tf],[sf,tf+H],[0,tf+H-8]],0.12);
+ panel([[g.NW,tf+8],[sf+W,tf],[sf+W,tf+H],[g.NW,tf+H-8]],0.12);
+ panel([[sf,tf+H],[sf+W,tf+H],[sf+W-8,g.NH],[sf+8,g.NH]],0.09);
+ drawEnvFront(ctx,sf,tf,W,H,false);
+ const fam=currentFont().f;
+ drawSeal(ctx,cx,tf*0.48,Math.min(17,H*0.13),accent,T.bg,fam);
+ ctx.strokeStyle=accent;ctx.lineWidth=0.45;ctx.setLineDash([2.4,1.8]);
+ ctx.strokeRect(sf,tf,W,H);ctx.setLineDash([]);
+ ctx.lineWidth=0.7;ctx.beginPath();
+ const outline=[[sf,tf],[cx,0],[sf+W,tf],[g.NW,tf+8],[g.NW,tf+H-8],[sf+W,tf+H],[sf+W-8,g.NH],[sf+8,g.NH],[sf,tf+H],[0,tf+H-8],[0,tf+8]];
+ outline.forEach((pt,i)=>i===0?ctx.moveTo(pt[0],pt[1]):ctx.lineTo(pt[0],pt[1]));
+ ctx.closePath();ctx.stroke();
+ ctx.fillStyle=accent;ctx.textAlign="center";ctx.font="600 4.2px Montserrat,sans-serif";
+ ctx.save();ctx.translate(sf/2,tf+H/2);ctx.rotate(-Math.PI/2);ctx.fillText(et("glue").toUpperCase(),0,0);ctx.restore();
+ ctx.save();ctx.translate(g.NW-sf/2,tf+H/2);ctx.rotate(Math.PI/2);ctx.fillText(et("glue").toUpperCase(),0,0);ctx.restore();
+ ctx.fillText(et("glue").toUpperCase(),cx,tf+H+bf*0.55);
+ return cv}
+function composeFrom(src,ppm){
+ const sz=INV_SIZES[invSizeIdx],T=TEMPLATES[tpl],accent=theme||T.accent;
+ const cv=document.createElement("canvas");
+ cv.width=Math.round(sz.w*ppm);cv.height=Math.round(sz.h*ppm);
+ const ctx=cv.getContext("2d");
+ ctx.fillStyle=T.bg;ctx.fillRect(0,0,cv.width,cv.height);
+ const s=Math.min(cv.width/src.width,cv.height/src.height);
+ const dw=src.width*s,dh=src.height*s;
+ ctx.drawImage(src,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
+ if(Math.abs(dw-cv.width)>4||Math.abs(dh-cv.height)>4){
+  ctx.strokeStyle=accent;ctx.lineWidth=Math.max(2,ppm*0.5);
+  const m=ppm*3;ctx.strokeRect(m,m,cv.width-2*m,cv.height-2*m)}
+ return cv}
+function applyEnvLang(){
+ const set=(id,txt)=>{const el=$(id);if(el)el.textContent=txt};
+ set("envTitle",et("envT"));set("envNote",et("envNote"));
+ set("guestNameLabel",et("guestName"));set("envSizeLabel",et("envSize"));
+ set("invSizeLabel",et("invSize"));set("envPrintNote",et("printNote"));
+ set("dlEnvPdf",et("dlEnvPdf"));set("dlEnvPng",et("dlEnvPng"));
+ const gi=$("guestNameEnv");if(gi)gi.placeholder=et("guestExample");
+ const es=$("envSizeSel");
+ if(es&&!es.options.length){ENV_SIZES.forEach((sz,i)=>{const o=document.createElement("option");o.value=i;o.textContent=sz.label;es.appendChild(o)})}
+ if(es)es.value=envSizeIdx;
+ const is=$("invSizeSel");
+ if(is&&!is.options.length){INV_SIZES.forEach((sz,i)=>{const o=document.createElement("option");o.value=i;o.textContent=sz.label;is.appendChild(o)})}
+ if(is)is.value=invSizeIdx}
+
+
 document.addEventListener("DOMContentLoaded",()=>{
  const d=new Date();d.setMonth(d.getMonth()+6);$("date").value=d.toISOString().slice(0,10);
  ["n1","n2","date","time","venue","city","msg","rsvp","waNum"].forEach(id=>$(id).addEventListener("input",refresh));
@@ -1719,9 +1893,14 @@ document.addEventListener("DOMContentLoaded",()=>{
  $("photo").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{photoImg=img;refresh()};img.src=URL.createObjectURL(f)});
  $("langSel").addEventListener("change",e=>applyLang(e.target.value,true));
  $("unlockBtn").onclick=()=>{if(STRIPE_PAYMENT_LINK){location.href=STRIPE_PAYMENT_LINK}else{alert(t("soon"))}};
- $("dlPng").onclick=async()=>{if(!paid)return;await loadFont(currentFont());download(render(2).toDataURL("image/png"),"lubana-maleel-invitation.png")};
- $("dlShare").onclick=async()=>{if(!paid)return;await loadFont(currentFont());download(render(1).toDataURL("image/jpeg",0.92),"lubana-maleel-invitation-share.jpg")};
- $("dlPdf").onclick=async()=>{if(!paid)return;await loadFont(currentFont());const url=render(2).toDataURL("image/jpeg",0.92);download(URL.createObjectURL(makePdf(url)),"lubana-maleel-invitation-A5.pdf")};
+ $("dlPng").onclick=async()=>{if(!paid)return;await loadFont(currentFont());download(composeFrom(render(2),11.81).toDataURL("image/png"),"lubana-maleel-invitation-"+INV_SIZES[invSizeIdx].id+".png")};
+ $("dlShare").onclick=async()=>{if(!paid)return;await loadFont(currentFont());download(composeFrom(render(1),5.91).toDataURL("image/jpeg",0.92),"lubana-maleel-invitation-share.jpg")};
+ $("dlPdf").onclick=async()=>{if(!paid)return;await loadFont(currentFont());const cv=composeFrom(render(2),11.81);const sz=INV_SIZES[invSizeIdx];download(URL.createObjectURL(makePdf(cv.toDataURL("image/jpeg",0.92),sz.w,sz.h,cv.width,cv.height)),"lubana-maleel-invitation-"+sz.id+".pdf")};
+ $("guestNameEnv").addEventListener("input",drawEnvPreview);
+ $("envSizeSel").addEventListener("change",e=>{envSizeIdx=+e.target.value;drawEnvPreview()});
+ $("invSizeSel").addEventListener("change",e=>{invSizeIdx=+e.target.value;refresh()});
+ $("dlEnvPdf").onclick=async()=>{if(!paid)return;await loadFont(currentFont());const cv=envNetCanvas(7);const g=envGeom(ENV_SIZES[envSizeIdx]);download(URL.createObjectURL(makePdf(cv.toDataURL("image/jpeg",0.92),g.NW,g.NH,cv.width,cv.height)),"lubana-maleel-envelope-"+ENV_SIZES[envSizeIdx].id+".pdf")};
+ $("dlEnvPng").onclick=async()=>{if(!paid)return;await loadFont(currentFont());download(envNetCanvas(7).toDataURL("image/png"),"lubana-maleel-envelope-"+ENV_SIZES[envSizeIdx].id+".png")};
  let start=q.get("lang");
  const _hash=location.hash||"";let _guestLang=null;
  if(_hash.startsWith("#i=")){const _a=decState(_hash.slice(3));if(_a)_guestLang=initGuest(_a)}
