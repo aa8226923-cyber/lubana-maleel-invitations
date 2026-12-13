@@ -67,7 +67,7 @@ canvas#envPrev{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 44px 
 .envdesigns button.on{border-color:#9a7b3f;background:#f7ecd4;font-weight:700}
 .envdesigns .sw{display:block;height:26px;border-radius:8px;margin:0 4px 6px;border:1px solid rgba(0,0,0,.14);position:relative;overflow:hidden}
 .envdesigns .sw i{position:absolute;inset-inline-end:5px;bottom:4px;width:13px;height:13px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75)}
-canvas#envPrev{cursor:pointer;background:linear-gradient(180deg,#fdf9f1,#f6ecd8)}
+canvas#envPrev{background:linear-gradient(180deg,#fdf9f1,#f6ecd8)}
 .feats{max-width:1180px;margin:auto;padding:8px 20px 14px;text-align:center}
 .feats h2{font-family:"Playfair Display",serif;color:#8a6a2f;margin:10px 0 16px}
 .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
@@ -1896,16 +1896,16 @@ function drawEnvFront(ctx,x,y,w,h,withFlap){
  ctx.restore()}
 /* ===== Animated envelope preview: reflects live template/theme/ornament/font/guest name/size ===== */
 const ANIM_I18N={
-fr:{featT:"Tout est inclus",tpl:"16 modèles luxueux",font:"43 typographies",orn:"20 ornements dorés",env:"Enveloppe animée assortie",print:"PDF prêt à imprimer",rsvp:"Page numérique + RSVP",qr:"QR code élégant",lang:"10 langues",hint:"Survolez ou touchez l'enveloppe pour mettre l'animation en pause"},
-en:{featT:"Everything included",tpl:"16 luxury templates",font:"43 fonts",orn:"20 gold ornaments",env:"Matching animated envelope",print:"Print-ready PDF",rsvp:"Digital page + RSVP",qr:"Elegant QR code",lang:"10 languages",hint:"Hover or tap the envelope to pause the animation"},
-es:{featT:"Todo incluido",tpl:"16 plantillas de lujo",font:"43 tipografías",orn:"20 adornos dorados",env:"Sobre animado a juego",print:"PDF listo para imprimir",rsvp:"Página digital + RSVP",qr:"Código QR elegante",lang:"10 idiomas",hint:"Pasa el cursor o toca el sobre para pausar la animación"},
-pt:{featT:"Tudo incluído",tpl:"16 modelos de luxo",font:"43 fontes",orn:"20 ornamentos dourados",env:"Envelope animado a condizer",print:"PDF pronto a imprimir",rsvp:"Página digital + RSVP",qr:"Código QR elegante",lang:"10 línguas",hint:"Passe o cursor ou toque no envelope para pausar a animação"},
-de:{featT:"Alles inklusive",tpl:"16 luxuriöse Vorlagen",font:"43 Schriften",orn:"20 goldene Ornamente",env:"Passender animierter Umschlag",print:"Druckfertiges PDF",rsvp:"Digitale Seite + RSVP",qr:"Eleganter QR-Code",lang:"10 Sprachen",hint:"Fahren Sie über den Umschlag oder tippen Sie darauf, um die Animation zu pausieren"},
-it:{featT:"Tutto incluso",tpl:"16 modelli di lusso",font:"43 caratteri",orn:"20 ornamenti dorati",env:"Busta animata abbinata",print:"PDF pronto da stampare",rsvp:"Pagina digitale + RSVP",qr:"Codice QR elegante",lang:"10 lingue",hint:"Passa il mouse o tocca la busta per mettere in pausa l'animazione"},
-ar:{featT:"كلشي مشمول",tpl:"16 قالب فخم",font:"43 خط",orn:"20 زخرفة فاخرة",env:"ظرف متحرك متناسق",print:"PDF جاهز للطباعة",rsvp:"صفحة رقمية + تأكيد حضور",qr:"رمز QR أنيق",lang:"10 لغات",hint:"مرّر أو المس الظرف لإيقاف الحركة مؤقتاً"},
-nl:{featT:"Alles inbegrepen",tpl:"16 luxe sjablonen",font:"43 lettertypen",orn:"20 gouden ornamenten",env:"Passende geanimeerde envelop",print:"Printklare PDF",rsvp:"Digitale pagina + RSVP",qr:"Elegante QR-code",lang:"10 talen",hint:"Beweeg over de envelop of tik erop om de animatie te pauzeren"},
-tr:{featT:"Her şey dahil",tpl:"16 lüks şablon",font:"43 yazı tipi",orn:"20 altın süsleme",env:"Uyumlu hareketli zarf",print:"Baskıya hazır PDF",rsvp:"Dijital sayfa + RSVP",qr:"Zarif QR kodu",lang:"10 dil",hint:"Animasyonu duraklatmak için zarfın üzerine gelin veya dokunun"},
-ru:{featT:"Всё включено",tpl:"16 роскошных шаблонов",font:"43 шрифта",orn:"20 золотых орнаментов",env:"Анимированный конверт в тон",print:"PDF для печати",rsvp:"Цифровая страница + RSVP",qr:"Элегантный QR-код",lang:"10 языков",hint:"Наведите курсор или коснитесь конверта, чтобы приостановить анимацию"}};
+fr:{featT:"Tout est inclus",tpl:"16 modèles luxueux",font:"43 typographies",orn:"20 ornements dorés",env:"Enveloppe animée assortie",print:"PDF prêt à imprimer",rsvp:"Page numérique + RSVP",qr:"QR code élégant",lang:"10 langues",hint:"L'enveloppe s'ouvre et se referme automatiquement"},
+en:{featT:"Everything included",tpl:"16 luxury templates",font:"43 fonts",orn:"20 gold ornaments",env:"Matching animated envelope",print:"Print-ready PDF",rsvp:"Digital page + RSVP",qr:"Elegant QR code",lang:"10 languages",hint:"The envelope opens and closes automatically"},
+es:{featT:"Todo incluido",tpl:"16 plantillas de lujo",font:"43 tipografías",orn:"20 adornos dorados",env:"Sobre animado a juego",print:"PDF listo para imprimir",rsvp:"Página digital + RSVP",qr:"Código QR elegante",lang:"10 idiomas",hint:"El sobre se abre y se cierra automáticamente"},
+pt:{featT:"Tudo incluído",tpl:"16 modelos de luxo",font:"43 fontes",orn:"20 ornamentos dourados",env:"Envelope animado a condizer",print:"PDF pronto a imprimir",rsvp:"Página digital + RSVP",qr:"Código QR elegante",lang:"10 línguas",hint:"O envelope abre e fecha automaticamente"},
+de:{featT:"Alles inklusive",tpl:"16 luxuriöse Vorlagen",font:"43 Schriften",orn:"20 goldene Ornamente",env:"Passender animierter Umschlag",print:"Druckfertiges PDF",rsvp:"Digitale Seite + RSVP",qr:"Eleganter QR-Code",lang:"10 Sprachen",hint:"Der Umschlag öffnet und schließt sich automatisch"},
+it:{featT:"Tutto incluso",tpl:"16 modelli di lusso",font:"43 caratteri",orn:"20 ornamenti dorati",env:"Busta animata abbinata",print:"PDF pronto da stampare",rsvp:"Pagina digitale + RSVP",qr:"Codice QR elegante",lang:"10 lingue",hint:"La busta si apre e si chiude automaticamente"},
+ar:{featT:"كلشي مشمول",tpl:"16 قالب فخم",font:"43 خط",orn:"20 زخرفة فاخرة",env:"ظرف متحرك متناسق",print:"PDF جاهز للطباعة",rsvp:"صفحة رقمية + تأكيد حضور",qr:"رمز QR أنيق",lang:"10 لغات",hint:"الظرف يفتح ويسكّر تلقائياً"},
+nl:{featT:"Alles inbegrepen",tpl:"16 luxe sjablonen",font:"43 lettertypen",orn:"20 gouden ornamenten",env:"Passende geanimeerde envelop",print:"Printklare PDF",rsvp:"Digitale pagina + RSVP",qr:"Elegante QR-code",lang:"10 talen",hint:"De envelop opent en sluit automatisch"},
+tr:{featT:"Her şey dahil",tpl:"16 lüks şablon",font:"43 yazı tipi",orn:"20 altın süsleme",env:"Uyumlu hareketli zarf",print:"Baskıya hazır PDF",rsvp:"Dijital sayfa + RSVP",qr:"Zarif QR kodu",lang:"10 dil",hint:"Zarf otomatik olarak açılır ve kapanır"},
+ru:{featT:"Всё включено",tpl:"16 роскошных шаблонов",font:"43 шрифта",orn:"20 золотых орнаментов",env:"Анимированный конверт в тон",print:"PDF для печати",rsvp:"Цифровая страница + RSVP",qr:"Элегантный QR-код",lang:"10 языков",hint:"Конверт открывается и закрывается автоматически"}};
 function at(k){return (ANIM_I18N[lang]&&ANIM_I18N[lang][k])||ANIM_I18N.fr[k]||k}
 function applyAnimLang(){
  const set=(id,txt)=>{const el=$(id);if(el&&el.textContent!==txt)el.textContent=txt};
@@ -1914,7 +1914,7 @@ function applyAnimLang(){
  set("featRsvp",at("rsvp"));set("featQr",at("qr"));set("featLang",at("lang"));
  set("envAnimHint",at("hint"))}
 const ENV_LOOP=9200;
-let envAnim={raf:0,t:0,last:0,paused:false,hover:false,visible:true,card:null,scene:null,bound:false};
+let envAnim={raf:0,t:0,last:0,card:null,scene:null};/* envAutoplay: opens/closes automatically, continuous loop */
 function envEase(x){x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
 function envSeg(t,a,b){return envEase((t-a)/(b-a))}
 function envAnimState(t){
@@ -2014,7 +2014,7 @@ function envReducedMotion(){try{return window.matchMedia("(prefers-reduced-motio
 function envTick(now){
  envAnim.raf=requestAnimationFrame(envTick);
  const dt=envAnim.last?Math.min(80,now-envAnim.last):16;envAnim.last=now;
- if(envAnim.paused||envAnim.hover||!envAnim.visible||guestMode||document.hidden)return;
+ if(guestMode||document.hidden){envAnim.last=now;return}
  envAnim.t=(envAnim.t+dt)%ENV_LOOP;
  drawEnvFrame(envAnim.t)}
 function drawEnvPreview(){
@@ -2025,11 +2025,6 @@ function drawEnvPreview(){
  const dis=!paid||guestMode;
  if($("dlEnvPdf"))$("dlEnvPdf").disabled=dis;
  if($("dlEnvPng"))$("dlEnvPng").disabled=dis;
- if(!envAnim.bound){envAnim.bound=true;
-  cv.addEventListener("pointerenter",()=>{envAnim.hover=true});
-  cv.addEventListener("pointerleave",()=>{envAnim.hover=false});
-  cv.addEventListener("click",()=>{envAnim.paused=!envAnim.paused;drawEnvFrame(envAnim.t)});
-  if(window.IntersectionObserver){new window.IntersectionObserver(es=>{envAnim.visible=es[0].isIntersecting},{threshold:0.08}).observe(cv)}}
  drawEnvFrame(envAnim.t);
  if(envReducedMotion()){if(envAnim.raf){cancelAnimationFrame(envAnim.raf);envAnim.raf=0}drawEnvFrame(0);return}
  if(!envAnim.raf){envAnim.last=0;envAnim.raf=requestAnimationFrame(envTick)}}
