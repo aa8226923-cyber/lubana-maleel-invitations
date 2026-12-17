@@ -2129,4 +2129,48 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 <script>(function(){var c=[57,48,53,51,55,50,53,56,50,53,56,50];function n(){return c.map(function(x){return String.fromCharCode(x)}).join('')}document.addEventListener('click',function(e){var a=e.target.closest?e.target.closest('a'):null;if(!a)return;var h=a.getAttribute('href')||'';if(h.indexOf('__WA__')>-1){e.preventDefault();window.open(h.replace('__WA__',n()),'_blank','noopener');}},true);})();</script>
+<!-- PWA installable (added 2026-12-18) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9a7b3f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lubana Maleel">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+#pwaInstallBtn{position:fixed;bottom:18px;inset-inline-start:18px;z-index:9;display:none;align-items:center;gap:8px;background:linear-gradient(135deg,#b08d46,#8a6a2f);color:#fff;border:1px solid rgba(201,164,92,.8);padding:11px 18px;border-radius:999px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+#pwaInstallBtn.show{display:inline-flex}
+#pwaIosHint{position:fixed;bottom:72px;inset-inline-start:18px;z-index:9;display:none;max-width:min(320px,calc(100vw - 36px));background:#fff;color:#241d16;border:1px solid #d9c9a8;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+#pwaIosHint.show{display:block}
+@media print{#pwaInstallBtn,#pwaIosHint{display:none!important}}
+</style>
+<button id="pwaInstallBtn" type="button" aria-label="Install"><span aria-hidden="true">⬇</span><span id="pwaInstallLabel"></span></button>
+<div id="pwaIosHint" role="status"></div>
+<script>
+(function(){
+"use strict";
+var LABELS={"fr": "Installer l'app", "en": "Install the app", "es": "Instalar la app", "pt": "Instalar o app", "de": "App installieren", "it": "Installa l'app", "ar": "نزّل التطبيق", "nl": "App installeren", "tr": "Uygulamayı yükle", "ru": "Установить приложение"};
+var IOS={"fr": "Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».", "en": "On iPhone: tap Share, then “Add to Home Screen”.", "es": "En iPhone: toca Compartir y luego «Añadir a pantalla de inicio».", "pt": "No iPhone: toque em Partilhar e depois «Adicionar ao ecrã principal».", "de": "Auf dem iPhone: Teilen antippen, dann „Zum Home-Bildschirm“.", "it": "Su iPhone: tocca Condividi, poi «Aggiungi a Home».", "ar": "على آيفون: اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».", "nl": "Op iPhone: tik op Delen en daarna op ‘Zet op beginscherm’.", "tr": "iPhone'da: Paylaş'a, ardından “Ana Ekrana Ekle”ye dokunun.", "ru": "На iPhone: нажмите «Поделиться», затем «На экран „Домой“»."};
+var btn=document.getElementById("pwaInstallBtn");
+var label=document.getElementById("pwaInstallLabel");
+var hint=document.getElementById("pwaIosHint");
+var deferred=null;
+function lang(){var l=(document.documentElement.lang||"fr").slice(0,2).toLowerCase();return LABELS[l]?l:"fr";}
+function paint(){label.textContent=LABELS[lang()];btn.setAttribute("aria-label",LABELS[lang()]);if(hint.classList.contains("show"))hint.textContent=IOS[lang()];}
+function standalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}
+function isIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
+paint();
+var sel=document.getElementById("langSel");
+if(sel)sel.addEventListener("change",function(){setTimeout(paint,0);});
+if(window.MutationObserver)new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+if(!standalone()&&isIos())btn.classList.add("show");
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;if(!standalone())btn.classList.add("show");});
+window.addEventListener("appinstalled",function(){deferred=null;btn.classList.remove("show");hint.classList.remove("show");});
+btn.addEventListener("click",function(){
+  if(deferred){var p=deferred;deferred=null;p.prompt();if(p.userChoice)p.userChoice.then(function(){btn.classList.remove("show");});}
+  else if(isIos()){hint.textContent=IOS[lang()];hint.classList.toggle("show");}
+});
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+})();
+</script>
 </body></html>
