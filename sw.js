@@ -1,7 +1,7 @@
 /* Lubana Maleel Invitations — offline shell (network-first for pages) */
 "use strict";
-var CACHE = "lubana-maleel-pwa-v106";
-var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo.webp"];
+var CACHE = "lubana-maleel-pwa-v107";
+var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./manifest-fr.webmanifest", "./manifest-en.webmanifest", "./manifest-es.webmanifest", "./manifest-pt.webmanifest", "./manifest-de.webmanifest", "./manifest-it.webmanifest", "./manifest-ar.webmanifest", "./manifest-nl.webmanifest", "./manifest-tr.webmanifest", "./manifest-ru.webmanifest", "./icon-192.png", "./icon-512.png", "./logo.webp"];
 self.addEventListener("install", function (event) {
   event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });

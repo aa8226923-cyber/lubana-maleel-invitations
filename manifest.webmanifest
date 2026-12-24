@@ -1,14 +1,13 @@
 {
-  "name": "Lubana Maleel Invitations",
-  "short_name": "Lubana Maleel",
+  "name": "Lubana Maleel Invitations | Ahmad Hilal Design",
+  "short_name": "Lubana Invitations",
+  "description": "Créez un faire-part de mariage luxueux, aperçu gratuit.",
   "lang": "fr",
   "dir": "ltr",
-  "description": "Créez un faire-part de mariage luxueux en 16 modèles, 10 langues. Aperçu gratuit, PDF A5/A4 et PNG pour 9,99 € en une fois, sans abonnement.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "theme_color": "#9a7b3f",
   "background_color": "#fbf7f0",
   "categories": [
@@ -20,25 +19,13 @@
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
